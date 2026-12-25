@@ -288,8 +288,6 @@
     .films { max-width: 1200px; margin: 0 auto; padding: 8px 16px 4px; }
     .films-box { background: var(--bg-card); border: 1px solid var(--border-bright); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
     .films [hidden] { display: none !important; }
-    .anchor { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
-    .anchor strong { color: var(--imdb); font-family: 'Anton', sans-serif; font-size: 28px; font-weight: 400; }
     .films input { width: 100%; min-width: 0; padding: 12px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border-bright); border-radius: 8px; }
     .films input:focus-visible { outline: 2px solid var(--imdb); }
     .key-row { display: flex; gap: 8px; }
@@ -298,16 +296,22 @@
     .films-btn { padding: 10px 14px; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border-bright); border-radius: 6px; cursor: pointer; }
     .films-btn.primary { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
     .films-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+    .side { display: grid; gap: 8px; min-width: 0; }
+    .side h2 { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--text-muted); }
+    .side:first-child h2 { color: var(--imdb); }
+    .side input:disabled { opacity: .4; }
     .results { list-style: none; display: grid; gap: 4px; }
-    .results button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 11px 12px; font: inherit; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border-bright); border-radius: 6px; cursor: pointer; }
-    .results span:last-child { color: var(--text-muted); }
-    .film { display: flex; gap: 14px; }
-    .film img { width: 72px; height: 108px; object-fit: cover; border-radius: 6px; flex: none; }
-    .film-info { flex: 1; min-width: 0; display: grid; gap: 4px; align-content: start; }
-    .film-title { font-weight: 700; }
-    .film-rating { font-family: 'Anton', sans-serif; font-size: 56px; line-height: 1; color: var(--imdb); }
+    .results:empty { display: none; }
+    .results button { width: 100%; display: grid; gap: 2px; text-align: left; padding: 10px; font: inherit; font-size: 14px; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border-bright); border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; }
+    .results span:last-child { font-size: 12px; color: var(--text-muted); }
+    .film { display: grid; gap: 4px; justify-items: center; text-align: center; overflow-wrap: anywhere; }
+    .film img { width: 92px; height: 138px; object-fit: cover; border-radius: 6px; }
+    .film-title { font-weight: 700; font-size: 14px; }
+    .film-rating { font-family: 'Anton', sans-serif; font-size: 56px; line-height: 1.1; color: var(--imdb); }
     .film-warn { color: var(--danger); font-size: 13px; font-weight: 700; }
-    .film-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .verdict { text-align: center; font-weight: 700; }
+    .film-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .played summary { cursor: pointer; font-size: 13px; color: var(--text-muted); }
     .played ol { margin: 8px 0 0 20px; font-size: 14px; line-height: 1.8; }
 
@@ -1040,10 +1044,6 @@
 
   <section class="films" aria-label="Film lookup">
     <div class="films-box">
-      <div class="anchor" aria-live="polite">
-        <span id="anchor-title">No anchor yet</span>
-        <strong id="anchor-rating">–</strong>
-      </div>
       <form id="key-form" hidden>
         <p class="films-note">To search films here, paste a free <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">OMDb API key</a>. It stays in this browser.</p>
         <div class="key-row">
@@ -1051,12 +1051,31 @@
           <button class="films-btn primary" type="submit">Save</button>
         </div>
       </form>
-      <form id="search-form" hidden>
-        <input id="search-input" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search for a film" placeholder="Search for a film">
-      </form>
-      <p class="films-note" id="films-status" role="status" hidden></p>
-      <ul class="results" id="results"></ul>
-      <div id="film-card" hidden></div>
+      <div class="compare" id="compare" hidden>
+        <div class="side" id="side-anchor">
+          <h2>Anchor</h2>
+          <form role="search">
+            <input type="search" autocomplete="off" enterkeyhint="search" aria-label="Search anchor" placeholder="Search anchor">
+          </form>
+          <p class="films-note" role="status" hidden></p>
+          <ul class="results"></ul>
+          <div class="film-slot" aria-live="polite"></div>
+        </div>
+        <div class="side" id="side-next">
+          <h2>Next guess</h2>
+          <form role="search">
+            <input type="search" autocomplete="off" enterkeyhint="search" aria-label="Search guess" placeholder="Search guess">
+          </form>
+          <p class="films-note" role="status" hidden></p>
+          <ul class="results"></ul>
+          <div class="film-slot" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="verdict" id="verdict" role="status" hidden></p>
+      <div class="film-actions" id="film-actions" hidden>
+        <button class="films-btn" type="button" id="keep-anchor">Keep anchor</button>
+        <button class="films-btn primary" type="button" id="new-anchor">Set new anchor</button>
+      </div>
       <details class="played" id="played" hidden>
         <summary id="played-count"></summary>
         <ol id="played-list"></ol>

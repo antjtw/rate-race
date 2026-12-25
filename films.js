@@ -12,43 +12,40 @@
   };
 
   const $ = id => document.getElementById(id);
-  const keyForm = $('key-form'), keyInput = $('key-input'), searchForm = $('search-form'),
-    input = $('search-input'), statusEl = $('films-status'), results = $('results'),
-    card = $('film-card'), changeKey = $('change-key');
+  const keyForm = $('key-form'), keyInput = $('key-input'), compare = $('compare'),
+    verdict = $('verdict'), actions = $('film-actions'), newAnchor = $('new-anchor'),
+    changeKey = $('change-key');
 
   let apiKey = store.get(KEY) || '';
-  let played = []; // { id, title, year, rating, correct }
+  let played = []; // { id, title, year, rating, votes, runtime, poster, correct }
   try { played = JSON.parse(store.get(LOG)) || []; } catch {}
+  let guess = null; // the film on the right, not yet kept or promoted
 
   const cache = new Map();
-  let inflight = null;
-  let debounce = 0;
 
   const api = {
-    async get(params) {
+    async get(params, signal) {
       const query = new URLSearchParams(params).toString();
       if (cache.has(query)) return cache.get(query);
-      inflight?.abort();
-      inflight = new AbortController();
       const res = await fetch(`https://www.omdbapi.com/?${query}&apikey=${encodeURIComponent(apiKey)}`,
-        { signal: inflight.signal });
+        { signal });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) throw new Error(data.Error || 'OMDb rejected the API key.');
       if (!res.ok) throw new Error('OMDb is not responding. Try again.');
       if (data.Response !== 'False') cache.set(query, data);
       return data;
     },
-    async search(term) {
-      const data = await this.get({ s: term, type: 'movie' });
+    async search(term, signal) {
+      const data = await this.get({ s: term, type: 'movie' }, signal);
       if (data.Search) return data.Search;
       // Short titles such as "Up" are too broad to search, so ask for an exact title
       if (data.Error === 'Too many results.') {
-        const one = await this.get({ t: term, type: 'movie' });
+        const one = await this.get({ t: term, type: 'movie' }, signal);
         if (one.Title) return [one];
       }
       return [];
     },
-    film(id) { return this.get({ i: id }); },
+    film(id, signal) { return this.get({ i: id }, signal); },
   };
 
   function el(tag, props = {}, ...children) {
@@ -57,58 +54,11 @@
     return node;
   }
 
-  function say(text) {
-    statusEl.textContent = text;
-    statusEl.hidden = !text;
-  }
+  const anchorFilm = () => played.findLast(p => p.correct);
 
   function showForms() {
     keyForm.hidden = !!apiKey;
-    searchForm.hidden = changeKey.hidden = !apiKey;
-  }
-
-  function clearLookup() {
-    clearTimeout(debounce);
-    inflight?.abort();
-    results.replaceChildren();
-    card.replaceChildren();
-    card.hidden = true;
-    say('');
-  }
-
-  async function run(task) {
-    try {
-      await task();
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-      say(err instanceof TypeError ? 'Could not reach OMDb. Check your connection.' : err.message);
-    }
-  }
-
-  function search() {
-    const term = input.value.trim();
-    clearLookup();
-    if (term.length < 2) return;
-    say('Searching…');
-    run(async () => {
-      const films = await api.search(term);
-      say(films.length ? '' : 'No film found. Try the full title.');
-      results.replaceChildren(...films.slice(0, 6).map(f => el('li', {},
-        el('button', { type: 'button', onclick: () => pick(f.imdbID) },
-          el('span', { textContent: f.Title }),
-          el('span', { textContent: f.Year })))));
-    });
-  }
-
-  function pick(id) {
-    clearLookup();
-    say('Loading…');
-    run(async () => {
-      const film = await api.film(id);
-      if (!film.imdbID) return say(film.Error || 'Could not load that film.');
-      say('');
-      showFilm(film);
-    });
+    compare.hidden = changeKey.hidden = !apiKey;
   }
 
   // The rule checks the app can make on its own. Franchises stay with the table.
@@ -123,75 +73,164 @@
     return list;
   }
 
-  function showFilm(film) {
-    const issues = problems(film);
-    const info = el('div', { className: 'film-info' },
-      el('div', { className: 'film-title', textContent: `${film.Title} (${film.Year})` }),
-      el('div', { className: 'film-rating', textContent: film.imdbRating }),
-      el('div', { className: 'films-note', textContent: `${film.imdbVotes} votes · ${film.Runtime}` }),
-      ...issues.map(text => el('div', { className: 'film-warn', textContent: text })));
+  const record = (film, correct) => ({
+    id: film.imdbID, title: film.Title, year: film.Year, rating: film.imdbRating,
+    votes: film.imdbVotes, runtime: film.Runtime, poster: film.Poster, correct,
+  });
 
-    const button = (label, className, onclick, disabled = false) =>
-      el('button', { type: 'button', className: `films-btn ${className}`, textContent: label, onclick, disabled });
-    info.append(el('div', { className: 'film-actions' },
-      button(played.length ? 'Correct · New anchor' : 'Set as anchor', 'primary', () => log(film, true), issues.length > 0),
-      button('Miss · Burn film', '', () => log(film, false),
-        !played.length || played.some(p => p.id === film.imdbID)),
-      button('Cancel', '', () => { clearLookup(); input.focus(); })));
-
+  function filmBlock(f, issues = []) {
     const box = el('div', { className: 'film' });
-    if (/^https:/.test(film.Poster)) {
-      box.append(el('img', { src: film.Poster, alt: '', width: 72, height: 108, decoding: 'async',
+    if (/^https:/.test(f.poster)) {
+      box.append(el('img', { src: f.poster, alt: '', width: 92, height: 138, decoding: 'async',
         onerror() { this.remove(); } }));
     }
-    box.append(info);
-    card.replaceChildren(box);
-    card.hidden = false;
+    box.append(
+      el('div', { className: 'film-title', textContent: `${f.title} (${f.year})` }),
+      el('div', { className: 'film-rating', textContent: f.rating }),
+      el('div', { className: 'films-note', textContent: f.votes ? `${f.votes} votes · ${f.runtime}` : '' }),
+      ...issues.map(text => el('div', { className: 'film-warn', textContent: text })));
+    return box;
   }
 
-  function log(film, correct) {
-    played.push({ id: film.imdbID, title: film.Title, year: film.Year, rating: film.imdbRating, correct });
-    input.value = '';
-    clearLookup();
-    renderLog();
+  // One search column. Each has its own request and status, so they never cancel each other.
+  function makeSide(root, onFilm) {
+    const form = root.querySelector('form'), input = root.querySelector('input'),
+      status = root.querySelector('[role=status]'), results = root.querySelector('.results'),
+      slot = root.querySelector('.film-slot');
+    let request = null, debounce = 0;
+
+    const say = text => { status.textContent = text; status.hidden = !text; };
+    function cancel() {
+      clearTimeout(debounce);
+      request?.abort();
+      results.replaceChildren();
+      say('');
+    }
+    async function run(task) {
+      request = new AbortController();
+      try {
+        await task(request.signal);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        say(err instanceof TypeError ? 'Could not reach OMDb. Check your connection.' : err.message);
+      }
+    }
+    function pick(id) {
+      cancel();
+      say('Loading…');
+      run(async signal => {
+        const film = await api.film(id, signal);
+        if (!film.imdbID) return say(film.Error || 'Could not load that film.');
+        say('');
+        input.value = '';
+        onFilm(film, say);
+      });
+    }
+    function search() {
+      const term = input.value.trim();
+      cancel();
+      if (term.length < 2) return;
+      say('Searching…');
+      run(async signal => {
+        const films = await api.search(term, signal);
+        say(films.length ? '' : 'No film found. Try the full title.');
+        results.replaceChildren(...films.slice(0, 6).map(f => el('li', {},
+          el('button', { type: 'button', onclick: () => pick(f.imdbID) },
+            el('span', { textContent: f.Title }),
+            el('span', { textContent: f.Year })))));
+      });
+    }
+
+    input.addEventListener('input', () => {
+      clearTimeout(debounce);
+      debounce = setTimeout(search, 400); // the free key has a daily request limit
+    });
+    form.addEventListener('submit', e => { e.preventDefault(); search(); });
+
+    return {
+      input,
+      show(node) { slot.replaceChildren(...(node ? [node] : [])); },
+      clear() { cancel(); input.value = ''; },
+    };
   }
 
-  function renderLog() {
+  // Left: picking a film makes it the anchor straight away
+  const left = makeSide($('side-anchor'), (film, say) => {
+    const issues = problems(film);
+    if (issues.length) return say(`${film.Title} can't be the anchor. ${issues.join(' ')}`);
+    played.push(record(film, true));
+    guess = null;
+    right.clear();
+    renderFilms();
+    right.input.focus({ preventScroll: true });
+  });
+
+  // Right: picking a film only shows it, ready to compare
+  const right = makeSide($('side-next'), film => {
+    guess = { film, issues: problems(film) };
+    renderFilms();
+  });
+
+  function compareText(a, b) {
+    const diff = Math.round((parseFloat(b) - parseFloat(a)) * 10) / 10;
+    if (Number.isNaN(diff)) return '';
+    if (diff === 0) return 'Dead on: exact tie';
+    return `${Math.abs(diff).toFixed(1)} ${diff > 0 ? 'higher' : 'lower'} than the anchor`;
+  }
+
+  function renderFilms() {
     store.set(LOG, JSON.stringify(played));
-    const anchor = played.findLast(p => p.correct);
-    $('anchor-title').textContent = anchor ? `Anchor: ${anchor.title} (${anchor.year})` : 'No anchor yet';
-    $('anchor-rating').textContent = anchor ? anchor.rating : '–';
+    const anchor = anchorFilm();
+    left.show(anchor && filmBlock(anchor));
+    right.input.disabled = !anchor;
+    right.show(guess && filmBlock(record(guess.film), guess.issues));
+
+    verdict.textContent = anchor && guess ? compareText(anchor.rating, guess.film.imdbRating) : '';
+    verdict.hidden = !verdict.textContent;
+    actions.hidden = !guess;
+    newAnchor.disabled = !!guess?.issues.length;
+
     $('played').hidden = !played.length;
     $('played-count').textContent = `Films played (${played.length})`;
     $('played-list').replaceChildren(...played.map(p =>
-      el('li', { textContent: `${p.title} (${p.year}) · ${p.rating}${p.correct ? '' : ' · miss'}` })));
+      el('li', { textContent: `${p.title} (${p.year}) · ${p.rating}${p.correct ? ' · anchor' : ''}` })));
   }
 
+  function settle(promote) {
+    if (!guess) return;
+    // A repeat is already on the list, so it is only cleared from the screen
+    if (!played.some(p => p.id === guess.film.imdbID)) played.push(record(guess.film, promote));
+    guess = null;
+    renderFilms();
+  }
+
+  function resetColumns() {
+    guess = null;
+    left.clear();
+    right.clear();
+  }
+
+  $('keep-anchor').addEventListener('click', () => settle(false));
+  newAnchor.addEventListener('click', () => settle(true));
   keyForm.addEventListener('submit', e => {
     e.preventDefault();
     apiKey = keyInput.value.trim();
     if (!apiKey) return;
     store.set(KEY, apiKey);
     cache.clear();
-    say('');
     showForms();
-    input.focus();
   });
   changeKey.addEventListener('click', () => {
-    clearLookup();
+    resetColumns();
+    renderFilms();
     keyInput.value = apiKey;
     apiKey = '';
     showForms();
     keyInput.focus();
   });
-  input.addEventListener('input', () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(search, 400); // the free key has a daily request limit
-  });
-  searchForm.addEventListener('submit', e => { e.preventDefault(); search(); });
-  $('undo-film').addEventListener('click', () => { played.pop(); clearLookup(); renderLog(); });
-  document.addEventListener('game:reset', () => { played = []; input.value = ''; clearLookup(); renderLog(); });
+  $('undo-film').addEventListener('click', () => { played.pop(); resetColumns(); renderFilms(); });
+  document.addEventListener('game:reset', () => { played = []; resetColumns(); renderFilms(); });
 
   showForms();
-  renderLog();
+  renderFilms();
 })();
