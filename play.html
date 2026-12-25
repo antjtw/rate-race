@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tracker — RATE RACE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="base.css">
   <style>
     :root {
       --bg: #0A0A0A;
@@ -37,17 +36,6 @@
       overscroll-behavior: none;
     }
 
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)' opacity='0.6'/></svg>");
-      pointer-events: none;
-      opacity: 0.05;
-      mix-blend-mode: overlay;
-      z-index: 100;
-    }
-
     body.flash::after {
       content: '';
       position: fixed;
@@ -69,9 +57,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(10, 10, 10, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: rgba(10, 10, 10, 0.97);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: grid;
@@ -124,7 +110,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.2s ease;
       font-family: inherit;
     }
 
@@ -188,7 +174,7 @@
       letter-spacing: 0.06em;
       border-radius: 6px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.2s ease;
     }
     .duration-btn:hover { border-color: var(--text-muted); background: var(--bg-card); }
     .duration-btn:active { transform: scale(0.96); }
@@ -213,7 +199,7 @@
       text-transform: uppercase;
       border-radius: 6px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -282,7 +268,7 @@
       color: var(--text);
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.2s ease;
     }
     .timer-display.show { display: inline-flex; }
     .timer-display:hover { background: var(--bg-elevated); border-color: var(--text-dim); }
@@ -297,6 +283,33 @@
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.5; transform: scale(0.85); }
     }
+
+    /* ============ FILM LOOKUP ============ */
+    .films { max-width: 1200px; margin: 0 auto; padding: 8px 16px 4px; }
+    .films-box { background: var(--bg-card); border: 1px solid var(--border-bright); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+    .films [hidden] { display: none !important; }
+    .anchor { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
+    .anchor strong { color: var(--imdb); font-family: 'Anton', sans-serif; font-size: 28px; font-weight: 400; }
+    .films input { width: 100%; min-width: 0; padding: 12px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border-bright); border-radius: 8px; }
+    .films input:focus-visible { outline: 2px solid var(--imdb); }
+    .key-row { display: flex; gap: 8px; }
+    .films-note { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .films-note a { color: var(--imdb); }
+    .films-btn { padding: 10px 14px; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border-bright); border-radius: 6px; cursor: pointer; }
+    .films-btn.primary { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
+    .films-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .results { list-style: none; display: grid; gap: 4px; }
+    .results button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 11px 12px; font: inherit; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border-bright); border-radius: 6px; cursor: pointer; }
+    .results span:last-child { color: var(--text-muted); }
+    .film { display: flex; gap: 14px; }
+    .film img { width: 72px; height: 108px; object-fit: cover; border-radius: 6px; flex: none; }
+    .film-info { flex: 1; min-width: 0; display: grid; gap: 4px; align-content: start; }
+    .film-title { font-weight: 700; }
+    .film-rating { font-family: 'Anton', sans-serif; font-size: 56px; line-height: 1; color: var(--imdb); }
+    .film-warn { color: var(--danger); font-size: 13px; font-weight: 700; }
+    .film-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .played summary { cursor: pointer; font-size: 13px; color: var(--text-muted); }
+    .played ol { margin: 8px 0 0 20px; font-size: 14px; line-height: 1.8; }
 
     /* ============ PLAYERS GRID ============ */
     .players-grid {
@@ -322,7 +335,7 @@
       position: relative;
       overflow: hidden;
       transition: border-color 0.3s ease, background 0.3s ease, opacity 0.3s ease;
-      animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: cardIn 0.3s ease-out;
     }
 
     @keyframes cardIn {
@@ -400,7 +413,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.2s ease;
     }
     .remove-btn:hover { color: var(--danger); background: var(--danger-dim); }
     .remove-btn:active { transform: scale(0.92); }
@@ -419,8 +432,8 @@
       line-height: 0.85;
       letter-spacing: -0.02em;
       color: var(--player-color);
-      filter: drop-shadow(0 0 24px var(--player-color));
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-shadow: 0 0 24px var(--player-color);
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       font-variant-numeric: tabular-nums;
     }
 
@@ -449,7 +462,7 @@
       height: 10px;
       background: var(--text-faint);
       border-radius: 3px;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .seg.filled {
@@ -477,7 +490,7 @@
       letter-spacing: 0.2em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -522,7 +535,7 @@
       font-size: 24px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.15s ease;
       user-select: none;
       -webkit-user-select: none;
       position: relative;
@@ -561,7 +574,7 @@
       border: 1px dashed var(--border-bright);
       border-radius: 12px;
       overflow: hidden;
-      transition: all 0.25s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.25s ease;
       animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -578,7 +591,7 @@
       padding: 18px 22px;
       font-family: inherit;
       text-align: left;
-      transition: all 0.25s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.25s ease;
     }
 
     .slot-activate:hover {
@@ -616,7 +629,7 @@
       padding: 4px 8px;
       border: 1px solid var(--border-bright);
       border-radius: 4px;
-      transition: all 0.25s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.25s ease;
     }
 
     .slot-empty:hover .slot-num {
@@ -630,7 +643,7 @@
       border-radius: 50%;
       background: var(--player-color);
       opacity: 0.4;
-      transition: all 0.25s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.25s ease;
     }
 
     .slot-label {
@@ -679,7 +692,7 @@
       font-size: clamp(48px, 12vw, 64px);
       letter-spacing: 0.16em;
       color: var(--danger);
-      filter: drop-shadow(0 0 16px var(--danger));
+      text-shadow: 0 0 16px var(--danger);
     }
 
     .card.eliminated .counter-label {
@@ -739,9 +752,7 @@
     .game-over {
       position: fixed;
       inset: 0;
-      background: rgba(10, 10, 10, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(10, 10, 10, 0.96);
       z-index: 60;
       display: none;
       align-items: center;
@@ -879,7 +890,7 @@
       letter-spacing: 0.2em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.2s ease;
     }
 
     .go-btn.primary { background: var(--imdb); color: var(--bg); }
@@ -1027,6 +1038,34 @@
     </button>
   </div>
 
+  <section class="films" aria-label="Film lookup">
+    <div class="films-box">
+      <div class="anchor" aria-live="polite">
+        <span id="anchor-title">No anchor yet</span>
+        <strong id="anchor-rating">–</strong>
+      </div>
+      <form id="key-form" hidden>
+        <p class="films-note">To search films here, paste a free <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">OMDb API key</a>. It stays in this browser.</p>
+        <div class="key-row">
+          <input id="key-input" type="text" autocomplete="off" spellcheck="false" aria-label="OMDb API key" placeholder="API key">
+          <button class="films-btn primary" type="submit">Save</button>
+        </div>
+      </form>
+      <form id="search-form" hidden>
+        <input id="search-input" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search for a film" placeholder="Search for a film">
+      </form>
+      <p class="films-note" id="films-status" role="status" hidden></p>
+      <ul class="results" id="results"></ul>
+      <div id="film-card" hidden></div>
+      <details class="played" id="played" hidden>
+        <summary id="played-count"></summary>
+        <ol id="played-list"></ol>
+        <button class="films-btn" type="button" id="undo-film">Undo last film</button>
+      </details>
+      <button class="films-btn" type="button" id="change-key" hidden>Change API key</button>
+    </div>
+  </section>
+
   <main class="players-grid" id="players"></main>
 
   <p class="help">
@@ -1047,6 +1086,7 @@
       and <span class="nick">Naoise "Shrek 2 is better than Jaws" O'Shea</span>
       on a 12 hour journey through France 🇫🇷
     </p>
+    <p class="footer-credits">Film data from <a href="https://www.omdbapi.com/" style="color:inherit">OMDb</a> (CC BY-NC 4.0).</p>
   </footer>
 
   <div class="game-over" id="game-over">
@@ -1067,406 +1107,7 @@
     </div>
   </div>
 
-  <script>
-    const COLORS = [
-      '#F5C518', // 1 — IMDB Yellow
-      '#FF5C5C', // 2 — Coral
-      '#4ECDC4', // 3 — Cyan
-      '#C7F464', // 4 — Lime
-      '#FF8C42', // 5 — Tangerine
-      '#B388FF', // 6 — Violet
-      '#FF66B3', // 7 — Hot Pink
-      '#6FE7B6', // 8 — Mint
-    ];
-
-    const MAX_LIVES = 3;
-    const TOTAL_SLOTS = 8;
-    const DEFAULT_ACTIVE = 3;
-
-    // Always 8 slots, persistent. First 3 active by default; slots 4-8 are dotted empty placeholders.
-    let slots = Array.from({ length: TOTAL_SLOTS }, (_, i) => ({
-      id: `s${i + 1}`,
-      num: i + 1,
-      active: i < DEFAULT_ACTIVE,
-      lives: MAX_LIVES,
-      lastCorrectAt: null,
-    }));
-
-    const timer = {
-      durationMin: 0,
-      startedAt: null,
-      pausedAt: null,
-      pausedTotalMs: 0,
-      expired: false,
-    };
-
-    let gameOver = false;
-
-    function colorFor(num) { return COLORS[(num - 1) % COLORS.length]; }
-
-    function timerIsActive() { return timer.durationMin > 0 && timer.startedAt !== null; }
-    function timerIsRunning() { return timerIsActive() && timer.pausedAt === null && !timer.expired; }
-
-    function getTimerRemainingMs() {
-      if (timer.durationMin === 0) return null;
-      const durationMs = timer.durationMin * 60 * 1000;
-      if (!timer.startedAt) return durationMs;
-      const now = timer.pausedAt || Date.now();
-      const elapsed = now - timer.startedAt - timer.pausedTotalMs;
-      return Math.max(0, durationMs - elapsed);
-    }
-
-    function formatTime(ms) {
-      if (ms === null) return '--:--';
-      const totalSec = Math.ceil(ms / 1000);
-      const min = Math.floor(totalSec / 60);
-      const sec = totalSec % 60;
-      return `${min}:${String(sec).padStart(2, '0')}`;
-    }
-
-    function activeSlots() { return slots.filter(s => s.active); }
-
-    function getLastCorrectPlayer() {
-      let max = 0;
-      let winner = null;
-      for (const s of slots) {
-        if (s.active && s.lastCorrectAt && s.lastCorrectAt > max) {
-          max = s.lastCorrectAt;
-          winner = s;
-        }
-      }
-      return winner;
-    }
-
-    function getSurvivorWinner() {
-      const active = activeSlots();
-      if (active.length < 2) return null;
-      const alive = active.filter(s => s.lives > 0);
-      return alive.length === 1 ? alive[0] : null;
-    }
-
-    function resolveTimerWinner() {
-      const lc = getLastCorrectPlayer();
-      if (lc) return lc;
-      const alive = activeSlots().filter(s => s.lives > 0);
-      if (alive.length === 0) return null;
-      alive.sort((a, b) => b.lives - a.lives || a.num - b.num);
-      return alive[0];
-    }
-
-    const grid = document.getElementById('players');
-    const statusEl = document.getElementById('status-text');
-    const resetBtn = document.getElementById('reset-btn');
-    const timerToggle = document.getElementById('timer-toggle');
-    const timerPanel = document.getElementById('timer-panel');
-    const timerDisplay = document.getElementById('timer-display');
-    const timerTimeEl = document.getElementById('timer-time');
-    const timerStartBtn = document.getElementById('timer-start');
-    const timerStartLabel = document.getElementById('timer-start-label');
-    const timerStartIcon = document.getElementById('timer-start-icon');
-    const timerResetBtn = document.getElementById('timer-reset');
-    const durationRow = document.getElementById('duration-row');
-    const gameOverEl = document.getElementById('game-over');
-    const goTitleEl = document.getElementById('go-title');
-    const goLabelEl = document.getElementById('go-label');
-    const goWinnerNameEl = document.getElementById('go-winner-name');
-    const goWinnerDotEl = document.getElementById('go-winner-dot');
-    const goSubnoteEl = document.getElementById('go-subnote');
-
-    function render() {
-      const active = activeSlots();
-      const activeCount = active.length;
-      const aliveCount = active.filter(s => s.lives > 0).length;
-      const livesTotal = active.reduce((sum, s) => sum + s.lives, 0);
-
-      statusEl.innerHTML = activeCount === 0
-        ? 'EMPTY HOUSE · TAP A SLOT'
-        : `<strong>${aliveCount}</strong> OF ${activeCount} · ${livesTotal} TAKES`;
-
-      const lcPlayer = getLastCorrectPlayer();
-      const lcId = lcPlayer ? lcPlayer.id : null;
-      const winner = getSurvivorWinner();
-
-      grid.innerHTML = slots.map(s =>
-        s.active
-          ? renderActiveCard(s, winner && winner.id === s.id, s.id === lcId)
-          : renderEmptySlot(s)
-      ).join('');
-
-      renderTimer();
-      renderDurationButtons();
-      renderTimerControls();
-    }
-
-    function renderActiveCard(s, isWinner, isLastCorrect) {
-      const eliminated = s.lives === 0;
-      const color = colorFor(s.num);
-      const segments = Array.from({ length: MAX_LIVES }, (_, i) =>
-        `<span class="seg ${i < s.lives ? 'filled' : ''}"></span>`
-      ).join('');
-
-      const classes = ['card'];
-      if (eliminated) classes.push('eliminated');
-      if (isWinner) classes.push('winner');
-
-      const chipLabel = isLastCorrect ? 'Last Correct' : 'Mark Correct';
-      const counterNum = eliminated ? 'OUT' : String(s.lives).padStart(2, '0');
-      const counterLabel = eliminated ? 'Fade Out' : 'Takes Left';
-
-      return `
-        <article class="${classes.join(' ')}" style="--player-color: ${color}" data-id="${s.id}">
-          <div class="card-head">
-            <div class="player-tag">
-              <span class="player-num">P${String(s.num).padStart(2, '0')}</span>
-              <span class="player-label">Player ${s.num}</span>
-            </div>
-            <button class="remove-btn" data-action="remove" data-id="${s.id}" aria-label="Remove Player ${s.num}" title="Cut Player ${s.num}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
-          </div>
-          <div class="counter">
-            <div class="counter-number">${counterNum}</div>
-            <div class="counter-label">${counterLabel}</div>
-          </div>
-          <div class="segments">${segments}</div>
-          <button class="correct-chip ${isLastCorrect ? 'active' : ''}" data-action="correct" data-id="${s.id}" ${eliminated ? 'disabled' : ''} aria-pressed="${isLastCorrect}">
-            ${chipLabel}
-          </button>
-          <div class="controls">
-            <button class="life-btn minus" data-action="dec" data-id="${s.id}" ${s.lives === 0 ? 'disabled' : ''} aria-label="Lose a take">
-              −<span class="btn-sub">Miss</span>
-            </button>
-            <button class="life-btn plus" data-action="inc" data-id="${s.id}" ${s.lives === MAX_LIVES ? 'disabled' : ''} aria-label="Gain a take">
-              +<span class="btn-sub">${eliminated ? 'Revive' : 'Clutch'}</span>
-            </button>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderEmptySlot(s) {
-      const color = colorFor(s.num);
-      return `
-        <article class="slot-empty" style="--player-color: ${color}" data-id="${s.id}">
-          <button class="slot-activate" data-action="activate" data-id="${s.id}" aria-label="Cast Player ${s.num}">
-            <span class="slot-tag">
-              <span class="slot-num">P${String(s.num).padStart(2, '0')}</span>
-              <span class="slot-dot"></span>
-            </span>
-            <span class="slot-label">
-              <span class="plus">+</span>
-              <span>Cast Player ${s.num}</span>
-            </span>
-          </button>
-        </article>
-      `;
-    }
-
-    function renderTimer() {
-      if (timer.durationMin === 0) {
-        timerDisplay.classList.remove('show', 'running', 'paused', 'warning');
-        return;
-      }
-      timerDisplay.classList.add('show');
-      const remaining = getTimerRemainingMs();
-      timerTimeEl.textContent = formatTime(remaining);
-      timerDisplay.classList.toggle('running', timerIsRunning());
-      timerDisplay.classList.toggle('paused', timerIsActive() && timer.pausedAt !== null && !timer.expired);
-      timerDisplay.classList.toggle('warning', timerIsRunning() && remaining !== null && remaining < 60000);
-    }
-
-    function renderDurationButtons() {
-      durationRow.querySelectorAll('.duration-btn').forEach(btn => {
-        const min = parseInt(btn.dataset.min);
-        btn.classList.toggle('active', min === timer.durationMin);
-      });
-    }
-
-    function renderTimerControls() {
-      const noTimer = timer.durationMin === 0;
-      timerStartBtn.disabled = noTimer || timer.expired;
-      timerResetBtn.disabled = noTimer || (!timer.startedAt && !timer.expired);
-
-      if (timerIsRunning()) {
-        timerStartLabel.textContent = 'Cut';
-        timerStartIcon.innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
-      } else {
-        timerStartLabel.textContent = timer.pausedAt && !timer.expired ? 'Roll Again' : 'Roll';
-        timerStartIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
-      }
-    }
-
-    function tick() {
-      if (!timerIsRunning()) return;
-      const remaining = getTimerRemainingMs();
-      if (remaining !== null && remaining <= 0) {
-        timer.expired = true;
-        timer.pausedAt = Date.now();
-        triggerGameOver('timer');
-        return;
-      }
-      renderTimer();
-    }
-    setInterval(tick, 250);
-
-    function triggerGameOver(reason) {
-      gameOver = true;
-      document.body.classList.add('flash');
-      setTimeout(() => document.body.classList.remove('flash'), 700);
-
-      const winner = reason === 'timer' ? resolveTimerWinner() : getSurvivorWinner();
-
-      if (reason === 'timer') {
-        goLabelEl.textContent = "Time's Up";
-        goTitleEl.textContent = 'Wrap';
-      } else {
-        goLabelEl.textContent = 'Game Over';
-        goTitleEl.textContent = 'Cut';
-      }
-
-      if (winner) {
-        goWinnerNameEl.textContent = `Player ${winner.num}`;
-        goWinnerDotEl.style.setProperty('--winner-color', colorFor(winner.num));
-        if (winner.lastCorrectAt) {
-          goSubnoteEl.textContent = 'with the last correct guess.';
-        } else if (reason === 'timer') {
-          goSubnoteEl.textContent = 'most takes standing — no correct guesses marked.';
-        } else {
-          goSubnoteEl.textContent = 'last star left in the house.';
-        }
-      } else {
-        goWinnerNameEl.textContent = 'No One';
-        goWinnerDotEl.style.setProperty('--winner-color', 'var(--text-dim)');
-        goSubnoteEl.textContent = 'everyone faded out at the same beat.';
-      }
-
-      gameOverEl.classList.add('show');
-      render();
-    }
-
-    function dismissGameOver() {
-      gameOverEl.classList.remove('show');
-    }
-
-    function fullReset() {
-      slots.forEach((s, i) => {
-        s.active = i < DEFAULT_ACTIVE;
-        s.lives = MAX_LIVES;
-        s.lastCorrectAt = null;
-      });
-      timer.startedAt = null;
-      timer.pausedAt = null;
-      timer.pausedTotalMs = 0;
-      timer.expired = false;
-      gameOver = false;
-      gameOverEl.classList.remove('show');
-      render();
-    }
-
-    grid.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-action]');
-      if (!target) return;
-
-      const action = target.dataset.action;
-      const id = target.dataset.id;
-      const slot = slots.find(s => s.id === id);
-      if (!slot) return;
-
-      if (action === 'activate') {
-        slot.active = true;
-        slot.lives = MAX_LIVES;
-        slot.lastCorrectAt = null;
-        render();
-      } else if (action === 'remove') {
-        // Deactivate: turn the active card back into a dotted empty slot
-        slot.active = false;
-        slot.lives = MAX_LIVES;
-        slot.lastCorrectAt = null;
-        render();
-      } else if (action === 'inc') {
-        if (slot.lives < MAX_LIVES) {
-          slot.lives++;
-          render();
-        }
-      } else if (action === 'dec') {
-        if (slot.lives > 0) {
-          slot.lives--;
-          slot.lastCorrectAt = null;
-          render();
-          if (getSurvivorWinner() && !gameOver) {
-            if (timerIsRunning()) timer.pausedAt = Date.now();
-            triggerGameOver('survivor');
-          }
-        }
-      } else if (action === 'correct') {
-        if (slot.lives === 0) return;
-        slot.lastCorrectAt = Date.now();
-        render();
-      }
-    });
-
-    resetBtn.addEventListener('click', () => {
-      activeSlots().forEach(s => { s.lives = MAX_LIVES; s.lastCorrectAt = null; });
-      timer.startedAt = null;
-      timer.pausedAt = null;
-      timer.pausedTotalMs = 0;
-      timer.expired = false;
-      gameOver = false;
-      gameOverEl.classList.remove('show');
-      render();
-    });
-
-    timerToggle.addEventListener('click', () => {
-      timerPanel.classList.toggle('open');
-      timerToggle.classList.toggle('active', timerPanel.classList.contains('open'));
-    });
-
-    timerDisplay.addEventListener('click', () => {
-      timerPanel.classList.add('open');
-      timerToggle.classList.add('active');
-    });
-
-    durationRow.addEventListener('click', (e) => {
-      const btn = e.target.closest('.duration-btn');
-      if (!btn) return;
-      const min = parseInt(btn.dataset.min);
-      timer.durationMin = min;
-      timer.startedAt = null;
-      timer.pausedAt = null;
-      timer.pausedTotalMs = 0;
-      timer.expired = false;
-      render();
-    });
-
-    timerStartBtn.addEventListener('click', () => {
-      if (timer.durationMin === 0 || timer.expired) return;
-      if (!timer.startedAt) {
-        timer.startedAt = Date.now();
-        timer.pausedAt = null;
-        timer.pausedTotalMs = 0;
-      } else if (timer.pausedAt) {
-        timer.pausedTotalMs += Date.now() - timer.pausedAt;
-        timer.pausedAt = null;
-      } else {
-        timer.pausedAt = Date.now();
-      }
-      render();
-    });
-
-    timerResetBtn.addEventListener('click', () => {
-      timer.startedAt = null;
-      timer.pausedAt = null;
-      timer.pausedTotalMs = 0;
-      timer.expired = false;
-      render();
-    });
-
-    document.getElementById('go-new-game').addEventListener('click', fullReset);
-    document.getElementById('go-dismiss').addEventListener('click', dismissGameOver);
-
-    render();
-  </script>
+  <script src="play.js" defer></script>
+  <script src="films.js" defer></script>
 </body>
 </html>

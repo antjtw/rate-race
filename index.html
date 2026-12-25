@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RATE RACE — a movie rating game</title>
   <meta name="description" content="A higher-or-lower movie rating game built on IMDb. Five modes. Four thresholds. Last correct guess wins.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="base.css">
   <style>
     :root {
       --bg: #0A0A0A;
@@ -42,18 +41,6 @@
       flex-direction: column;
     }
 
-    /* Film grain overlay */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)' opacity='0.6'/></svg>");
-      pointer-events: none;
-      opacity: 0.06;
-      mix-blend-mode: overlay;
-      z-index: 100;
-    }
-
     /* Warm radial glow behind hero */
     .glow {
       position: fixed;
@@ -78,22 +65,10 @@
       background: radial-gradient(circle, rgba(255, 61, 107, 0.14) 0%, rgba(255, 61, 107, 0.04) 35%, transparent 65%);
       pointer-events: none;
       z-index: 0;
-      animation: pulse 8s ease-in-out infinite;
-      animation-delay: -2s;
+      animation: pulse 8s ease-in-out -2s infinite;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
-      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
-    }
-
-    .glow-hot {
-      animation-name: pulseHot;
-    }
-    @keyframes pulseHot {
-      0%, 100% { opacity: 0.55; transform: scale(1); }
-      50% { opacity: 0.85; transform: scale(1.08); }
-    }
+    @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 
     /* ============ LANDING ============ */
     .landing {
@@ -277,7 +252,7 @@
       text-align: center;
       cursor: pointer;
       border: none;
-      transition: all 0.25s ease;
+      transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, transform 0.25s ease;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -456,6 +431,8 @@
       font-size: 18px;
       opacity: 0.7;
     }
+
+    .off-screen .marquee-track { animation-play-state: paused; }
 
     /* ============ CREDITS FOOTER ============ */
     .credits-footer {
@@ -641,6 +618,12 @@
   </footer>
 
   <script>
+    // Only run the ticker while it is on screen
+    const strip = document.querySelector('.marquee-strip');
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => strip.classList.toggle('off-screen', !e.isIntersecting)).observe(strip);
+    }
+
     // Scroll-triggered reveal for specs
     const specs = document.querySelectorAll('.spec');
     if ('IntersectionObserver' in window) {
