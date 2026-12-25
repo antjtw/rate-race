@@ -79,17 +79,17 @@
   });
 
   function filmBlock(f, issues = []) {
-    const box = el('div', { className: 'film' });
+    const frame = el('div', { className: 'frame' });
+    frame.style.viewTransitionName = `film-${f.id}`; // lets a promoted poster glide across
     if (/^https:/.test(f.poster)) {
-      box.append(el('img', { src: f.poster, alt: '', width: 92, height: 138, decoding: 'async',
+      frame.append(el('img', { src: f.poster, alt: '', width: 300, height: 450, decoding: 'async',
         onerror() { this.remove(); } }));
     }
-    box.append(
+    frame.append(el('div', { className: 'film-rating', textContent: f.rating }));
+    return el('div', { className: 'film' }, frame,
       el('div', { className: 'film-title', textContent: `${f.title} (${f.year})` }),
-      el('div', { className: 'film-rating', textContent: f.rating }),
       el('div', { className: 'films-note', textContent: f.votes ? `${f.votes} votes · ${f.runtime}` : '' }),
       ...issues.map(text => el('div', { className: 'film-warn', textContent: text })));
-    return box;
   }
 
   // One search column. Each has its own request and status, so they never cancel each other.
@@ -187,6 +187,12 @@
 
     verdict.textContent = anchor && guess ? compareText(anchor.rating, guess.film.imdbRating) : '';
     verdict.hidden = !verdict.textContent;
+    const rail = $('rail');
+    rail.hidden = verdict.hidden;
+    if (!rail.hidden) {
+      rail.style.setProperty('--a', parseFloat(anchor.rating));
+      rail.style.setProperty('--b', parseFloat(guess.film.imdbRating));
+    }
     actions.hidden = !guess;
     newAnchor.disabled = !!guess?.issues.length;
 
@@ -201,7 +207,9 @@
     // A repeat is already on the list, so it is only cleared from the screen
     if (!played.some(p => p.id === guess.film.imdbID)) played.push(record(guess.film, promote));
     guess = null;
-    renderFilms();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (promote && !still && document.startViewTransition) document.startViewTransition(renderFilms);
+    else renderFilms();
   }
 
   function resetColumns() {

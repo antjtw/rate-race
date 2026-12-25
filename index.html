@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RATE RACE — a movie rating game</title>
+  <title>TOP BILLING — a movie rating game</title>
   <meta name="description" content="A higher-or-lower movie rating game built on IMDb. Five modes. Four thresholds. Last correct guess wins.">
   <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="base.css">
   <style>
     :root {
-      --bg: #0A0A0A;
-      --bg-elevated: #141414;
-      --bg-card: #161616;
+      --bg: #08080A;
+      --bg-elevated: #101014;
+      --bg-card: #121216;
       --imdb: #F5C518;
       --imdb-warm: #FFB800;
       --hot: #FF3D6B;
@@ -159,40 +159,12 @@
 
     .imdb-chip::before { content: '★'; font-size: 12px; }
 
-    /* Title — bigger and bolder */
-    .title {
-      font-family: 'Anton', sans-serif;
-      font-weight: 400;
-      line-height: 0.84;
-      letter-spacing: -0.03em;
-      font-size: clamp(110px, 32vw, 300px);
-      display: flex;
-      flex-direction: column;
-      color: var(--text);
-      text-transform: uppercase;
-    }
-
-    .title-line {
-      display: block;
-      overflow: hidden;
-    }
-
-    .title-line span {
-      display: inline-block;
-      transform: translateY(110%);
-      animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .title-line:nth-child(1) span { animation-delay: 0.1s; }
-    .title-line:nth-child(2) span {
-      animation-delay: 0.25s;
-      color: transparent;
-      -webkit-text-stroke: clamp(2px, 0.6vw, 5px) var(--imdb);
-    }
-
-    @keyframes rise {
-      to { transform: translateY(0); }
-    }
+    /* Title */
+    .title { font-family: 'Anton', sans-serif; font-weight: 400; line-height: .92; letter-spacing: -.01em; font-size: clamp(84px, min(29vw, max(19vh, 110px)), 240px); display: flex; flex-direction: column; align-items: center; text-transform: uppercase; }
+    .title-line span { display: inline-block; opacity: 0; translate: 0 .25em; animation: rise .9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .title-line:nth-child(1) span { animation-delay: .1s; font-size: 1.28em; }
+    .title-line:nth-child(2) span { animation-delay: .22s; background: linear-gradient(175deg, #FFE27A, var(--imdb) 45%, #C98F00); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    @keyframes rise { to { opacity: 1; translate: 0 0; } }
 
     /* Strapline — three-tone progressive type */
     .strapline {
@@ -286,6 +258,11 @@
       .btn-ghost:hover { background: transparent; color: var(--text); border-color: var(--border-bright); }
     }
 
+    /* Modern finish: floating bars, pill buttons, tiled specs */
+    .brand-mark, .footer-mark { border: 1px solid var(--border-bright); border-radius: 999px; padding: 12px 18px; background: rgba(18,18,22,.6); }
+    .btn { border-radius: 999px; }
+    .spec { padding: 28px 8px 22px; border: 1px solid var(--border-bright); border-radius: 24px; background: var(--bg-card); }
+
     /* ============ SPECS STRIP ============ */
     .specs {
       position: relative;
@@ -371,16 +348,6 @@
       .specs-inner {
         grid-template-columns: repeat(4, 1fr);
         gap: 24px;
-      }
-      .spec:not(:first-child)::before {
-        content: '';
-        position: absolute;
-        left: -8px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 1px;
-        height: 70%;
-        background: var(--border-bright);
       }
     }
 
@@ -490,7 +457,7 @@
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
       }
-      .title-line span { transform: translateY(0); }
+      .title-line span { opacity: 1; translate: 0 0; }
       .spec { opacity: 1; transform: translateY(0); }
       .marquee-track { animation: none; }
     }
@@ -502,7 +469,7 @@
 
   <main class="landing">
     <header class="brand-mark">
-      <span><span class="star">★</span>Rate Race</span>
+      <span><span class="star">★</span>Top Billing</span>
       <span class="live">
         <span class="dot"></span>
         <span>Now Playing</span>
@@ -513,8 +480,8 @@
       <span class="imdb-chip">IMDB Edition</span>
 
       <h1 class="title">
-        <span class="title-line"><span>RATE</span></span>
-        <span class="title-line"><span>RACE</span></span>
+        <span class="title-line"><span>TOP</span></span>
+        <span class="title-line"><span>BILLING</span></span>
       </h1>
 
       <div class="strapline">

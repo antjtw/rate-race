@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rules — RATE RACE</title>
+  <title>Rules — TOP BILLING</title>
   <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="base.css">
   <style>
     :root {
-      --bg: #0A0A0A;
-      --bg-elevated: #141414;
-      --bg-card: #161616;
+      --bg: #08080A;
+      --bg-elevated: #101014;
+      --bg-card: #121216;
       --imdb: #F5C518;
       --imdb-warm: #FFB800;
       --hot: #FF3D6B;
@@ -513,6 +513,11 @@
       .modes { grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .thresholds { gap: 10px; }
     }
+
+    /* Floating nav and rounder surfaces, matching the tracker */
+    .nav { top: 8px; margin: 8px auto 0; width: min(760px, calc(100% - 24px)); border: 1px solid var(--border-bright); border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+    .crew-card, .mode-card, .threshold, .bottom-cta { border-radius: 22px; }
+    .crew-badge, .threshold-window, .btn-primary { border-radius: 999px; }
   </style>
 </head>
 <body>
@@ -529,7 +534,7 @@
   <main class="page">
     <header class="header">
       <div class="header-meta">
-        <span>RATE RACE</span>
+        <span>TOP BILLING</span>
         <span class="imdb-tag">IMDB · EDITION</span>
       </div>
       <h1>How to <span class="accent">Play</span></h1>
