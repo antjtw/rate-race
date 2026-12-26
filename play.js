@@ -47,6 +47,7 @@ try {
   }
 } catch {}
 
+const nameFor = s => s.name || `Player ${s.num}`;
 function colorFor(num) { return COLORS[(num - 1) % COLORS.length]; }
 
 function timerIsActive() { return timer.durationMin > 0 && timer.startedAt !== null; }
@@ -158,6 +159,9 @@ function renderSlot(s, isWinner, isLastCorrect) {
   const out = s.lives === 0;
   const $ = sel => el.querySelector(sel);
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  const nameInput = $('.player-label');
+  if (nameInput.value !== (s.name || '')) nameInput.value = s.name || '';
+  $('.remove-btn').setAttribute('aria-label', `Remove ${nameFor(s)}`);
   el.classList.toggle('eliminated', out);
   el.classList.toggle('winner', isWinner);
   setText($('.counter-number'), out ? 'OUT' : String(s.lives).padStart(2, '0'));
@@ -180,9 +184,9 @@ function renderActiveCard(s) {
       <div class="card-head">
         <div class="player-tag">
           <span class="player-num">P${String(s.num).padStart(2, '0')}</span>
-          <span class="player-label">Player ${s.num}</span>
+          <input class="player-label" data-id="${s.id}" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Player ${s.num}" aria-label="Name for Player ${s.num}">
         </div>
-        <button class="remove-btn" data-action="remove" data-id="${s.id}" aria-label="Remove Player ${s.num}" title="Cut Player ${s.num}">
+        <button class="remove-btn" data-action="remove" data-id="${s.id}" aria-label="Remove Player ${s.num}" title="Cut player">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M18 6L6 18M6 6l12 12"/>
           </svg>
@@ -289,7 +293,7 @@ function triggerGameOver(reason) {
   }
 
   if (winner) {
-    goWinnerNameEl.textContent = `Player ${winner.num}`;
+    goWinnerNameEl.textContent = nameFor(winner);
     goWinnerDotEl.style.setProperty('--winner-color', colorFor(winner.num));
     if (winner.lastCorrectAt) {
       goSubnoteEl.textContent = 'with the last correct guess.';
@@ -314,11 +318,7 @@ function dismissGameOver() {
 
 function fullReset() {
   document.dispatchEvent(new Event('game:reset'));
-  slots.forEach((s, i) => {
-    s.active = i < DEFAULT_ACTIVE;
-    s.lives = MAX_LIVES;
-    s.lastCorrectAt = null;
-  });
+  activeSlots().forEach(s => { s.lives = MAX_LIVES; s.lastCorrectAt = null; });
   timer.startedAt = null;
   timer.pausedAt = null;
   timer.pausedTotalMs = 0;
@@ -347,6 +347,7 @@ grid.addEventListener('click', (e) => {
     slot.active = false;
     slot.lives = MAX_LIVES;
     slot.lastCorrectAt = null;
+    slot.name = '';
     render();
   } else if (action === 'inc') {
     if (slot.lives < MAX_LIVES) {
@@ -369,6 +370,16 @@ grid.addEventListener('click', (e) => {
     slot.lastCorrectAt = Date.now();
     render();
   }
+});
+
+grid.addEventListener('input', e => {
+  const slot = slots.find(s => s.id === e.target.dataset.id);
+  if (!slot) return;
+  slot.name = e.target.value.trim();
+  save();
+});
+grid.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('.player-label')) e.target.blur();
 });
 
 resetBtn.addEventListener('click', () => {
