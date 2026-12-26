@@ -3,979 +3,224 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tracker — RATE RACE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <title>Tracker — TOP BILLING</title>
+  <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="base.css">
   <style>
     :root {
-      --bg: #0A0A0A;
-      --bg-elevated: #141414;
-      --bg-card: #161616;
-      --bg-card-hover: #1A1A1A;
-      --imdb: #F5C518;
-      --text: #F5F5F5;
-      --text-muted: #8A8A8A;
-      --text-dim: #4A4A4A;
-      --text-faint: #2A2A2A;
-      --border: #1F1F1F;
-      --border-bright: #2A2A2A;
-      --danger: #FF3D3D;
-      --danger-dim: rgba(255, 61, 61, 0.15);
-      --success: #4ADE80;
-      --success-dim: rgba(74, 222, 128, 0.12);
+      --bg: #08080A; --surface: #121216; --raised: #1B1B21; --imdb: #F5C518;
+      --text: #F6F4EE; --text-muted: #9A98A2; --text-dim: #63616B;
+      --line: rgba(255,255,255,.09); --line-bright: rgba(255,255,255,.16);
+      --danger: #FF4D5E; --success: #4ADE80; --r: 22px;
+      --ease: cubic-bezier(.16,1,.3,1);
+      --mono: 'JetBrains Mono', monospace; --display: 'Anton', sans-serif;
+      color-scheme: dark;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Hanken Grotesk', sans-serif;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-      overscroll-behavior: none;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)' opacity='0.6'/></svg>");
-      pointer-events: none;
-      opacity: 0.05;
-      mix-blend-mode: overlay;
-      z-index: 100;
-    }
-
-    body.flash::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: var(--danger);
-      pointer-events: none;
-      animation: flash 0.6s ease-out;
-      z-index: 200;
-    }
-
-    @keyframes flash {
-      0% { opacity: 0; }
-      30% { opacity: 0.35; }
-      100% { opacity: 0; }
-    }
+    html, body { background: var(--bg); color: var(--text); font-family: 'Hanken Grotesk', sans-serif; min-height: 100vh; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+    html, body { overflow-x: clip; } /* nothing on this page should pan sideways */
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--ease); }
+    button:active:not(:disabled) { transform: scale(.96); }
+    button:disabled { opacity: .3; cursor: not-allowed; }
+    body.flash::after { content: ''; position: fixed; inset: 0; background: var(--danger); pointer-events: none; animation: flash .6s ease-out; z-index: 200; }
+    @keyframes flash { 0%, 100% { opacity: 0; } 30% { opacity: .35; } }
 
     /* ============ NAV ============ */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(10, 10, 10, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .nav-back {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      transition: color 0.2s;
-      justify-self: start;
-    }
-    .nav-back:hover { color: var(--text); }
-    .nav-back svg { transition: transform 0.2s; }
-    .nav-back:hover svg { transform: translateX(-3px); }
-
-    .nav-mark {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--text);
-      white-space: nowrap;
-    }
+    .nav { position: sticky; top: 8px; z-index: 50; max-width: 1176px; margin: 8px 12px 0; padding: 6px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; background: rgba(18,18,22,.97); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+    @media (min-width: 1200px) { .nav { margin-inline: auto; } }
+    .nav-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 999px; color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .nav-back:hover { color: var(--text); background: var(--raised); }
+    .nav-mark { text-align: center; font-family: var(--display); font-size: 17px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
     .nav-mark .star { color: var(--imdb); margin-right: 6px; }
+    @media (max-width: 639px) { .nav-home { display: none; } }
+    .nav-actions { display: flex; gap: 6px; justify-self: end; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--raised); border: 1px solid var(--line); display: grid; place-items: center; }
+    .icon-btn:hover { border-color: var(--line-bright); }
+    .icon-btn.active { background: var(--imdb); color: var(--bg); }
 
-    .nav-actions {
-      display: flex;
-      gap: 8px;
-      justify-self: end;
-    }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: transparent;
-      border: 1px solid var(--border-bright);
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-
-    .icon-btn:hover { border-color: var(--text-muted); background: var(--bg-elevated); }
-    .icon-btn:active { transform: scale(0.94); }
-
-    .icon-btn.active { border-color: var(--imdb); color: var(--imdb); }
-    .icon-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
-    .icon-btn:disabled:hover { background: transparent; box-shadow: none; }
-
-    /* ============ TIMER PANEL ============ */
-    .timer-panel {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      border-bottom: 1px solid transparent;
-      background: var(--bg-elevated);
-    }
-    .timer-panel.open {
-      max-height: 280px;
-      border-bottom-color: var(--border);
-    }
-
-    .timer-panel-inner {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 20px 20px 24px;
-    }
-
-    .timer-panel-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--imdb);
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .timer-panel-label::before { content: '★'; font-size: 11px; }
-
-    .duration-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .duration-btn {
-      flex: 1;
-      min-width: 56px;
-      padding: 11px 8px;
-      background: transparent;
-      border: 1px solid var(--border-bright);
-      color: var(--text);
-      font-family: 'Hanken Grotesk', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .duration-btn:hover { border-color: var(--text-muted); background: var(--bg-card); }
-    .duration-btn:active { transform: scale(0.96); }
-    .duration-btn.active {
-      background: var(--imdb);
-      color: var(--bg);
-      border-color: var(--imdb);
-    }
-
+    /* ============ TIMER ============ */
+    .timer-panel { max-width: 900px; margin: 0 auto; max-height: 0; overflow: hidden; visibility: hidden; transition: max-height .35s var(--ease), visibility .35s; }
+    .timer-panel.open { max-height: 280px; visibility: visible; }
+    .timer-panel-inner { margin: 10px 12px 0; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+    .timer-panel-label { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--imdb); margin-bottom: 12px; }
+    .duration-row { display: flex; gap: 4px; padding: 4px; margin-bottom: 10px; background: var(--bg); border-radius: 999px; }
+    .duration-btn { flex: 1; padding: 10px 4px; background: none; border: 0; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .duration-btn.active { background: var(--imdb); color: var(--bg); }
     .timer-action-row { display: flex; gap: 8px; }
+    .timer-action { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 13px; background: var(--raised); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .timer-action.primary { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
 
-    .timer-action {
-      flex: 1;
-      padding: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-bright);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .timer-action:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--text-dim); }
-    .timer-action:active:not(:disabled) { transform: scale(0.97); }
-    .timer-action:disabled { opacity: 0.4; cursor: not-allowed; }
-    .timer-action.primary { background: var(--imdb); color: var(--bg); border-color: var(--imdb); }
-    .timer-action.primary:hover:not(:disabled) { box-shadow: 0 0 20px rgba(245, 197, 24, 0.35); }
-
-    /* ============ MARQUEE STATUS ============ */
-    .marquee {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 14px 20px 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .marquee-text {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .marquee-text .dot-sep { color: var(--imdb); }
-    .marquee-text strong { color: var(--imdb); font-weight: 700; }
-
-    .marquee-text .rec-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--danger);
-      animation: recPulse 1.4s ease-in-out infinite;
-      box-shadow: 0 0 8px var(--danger);
-    }
-
-    @keyframes recPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.7); }
-    }
-
-    .timer-display {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
-      border: 1px solid var(--border-bright);
-      border-radius: 999px;
-      background: transparent;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
+    /* ============ STATUS ============ */
+    .marquee { max-width: 1200px; margin: 0 auto; padding: 16px 18px 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; }
+    .marquee-text { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+    .marquee-text strong, .marquee-text .dot-sep { color: var(--imdb); }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); animation: blink 1.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: .35; } }
+    .timer-display { display: none; align-items: center; gap: 8px; padding: 5px 14px; background: var(--surface); border: 1px solid var(--line-bright); border-radius: 999px; font-family: var(--display); font-size: 20px; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
     .timer-display.show { display: inline-flex; }
-    .timer-display:hover { background: var(--bg-elevated); border-color: var(--text-dim); }
-
-    .timer-display .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); }
-    .timer-display.running .dot { background: var(--success); animation: pulseDot 1.5s ease-in-out infinite; }
+    .timer-display .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
+    .timer-display.running .dot { background: var(--success); animation: blink 1.5s ease-in-out infinite; }
     .timer-display.paused .dot { background: var(--imdb); }
     .timer-display.warning { color: var(--danger); border-color: var(--danger); }
-    .timer-display.warning .dot { background: var(--danger); animation: pulseDot 0.8s ease-in-out infinite; }
+    .timer-display.warning .dot { background: var(--danger); }
 
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.85); }
-    }
+    /* ============ LAYOUT ============ */
+    .table { max-width: 1200px; margin: 0 auto; padding: 0 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+    @media (min-width: 960px) { .table { grid-template-columns: 460px minmax(0, 1fr); gap: 16px; } }
 
-    /* ============ PLAYERS GRID ============ */
-    .players-grid {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 8px 16px 48px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      align-items: start;
-      position: relative;
-      z-index: 1;
-    }
+    /* ============ FILM STAGE ============ */
+    .modes-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .modes-row label { position: relative; cursor: pointer; }
+    .modes-row input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .modes-row span { display: block; padding: 9px 13px; background: var(--raised); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .modes-row input:checked + span { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
+    .modes-row input:focus-visible + span { outline: 2px solid var(--imdb); outline-offset: 2px; }
+    .mode-chip { justify-self: center; padding: 8px 16px; background: var(--raised); border: 1px solid var(--line-bright); border-radius: 999px; font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--imdb); }
+    .settings [hidden] { display: none; }
+    .advanced summary { cursor: pointer; padding: 6px 0; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .advanced label { margin: 8px 0; }
+    .stepper { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 2px; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; text-align: center; }
+    .stepper-label { grid-column: 1 / -1; font: 700 9px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+    .stepper button { height: 40px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; font-size: 20px; font-weight: 700; }
+    .stepper output { font: 400 24px var(--display); }
+    .target { text-align: center; font-size: 13px; color: var(--text-muted); text-wrap: balance; }
+    .ruling { justify-self: center; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--success); color: var(--bg); }
+    .ruling.miss { background: var(--danger); }
+    .ruling.tie { background: var(--imdb); }
+    .settings { margin: auto; width: min(420px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 20px; color: var(--text); background: var(--surface); border: 1px solid var(--line-bright); border-radius: var(--r); }
+    .settings::backdrop { background: rgba(8,8,10,.8); }
+    .settings form, .settings fieldset { display: grid; gap: 12px; }
+    .settings h2 { font: 400 28px var(--display); text-transform: uppercase; }
+    .settings fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .settings legend { padding: 0 6px; font: 700 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--imdb); }
+    .settings label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+    .settings input:not([type=radio]), .settings select { width: 100%; min-width: 0; padding: 11px 14px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line-bright); border-radius: 12px; }
 
-    /* ============ ACTIVE PLAYER CARD ============ */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-bright);
-      border-radius: 14px;
-      padding: 20px;
-      display: grid;
-      gap: 14px;
-      position: relative;
-      overflow: hidden;
-      transition: border-color 0.3s ease, background 0.3s ease, opacity 0.3s ease;
-      animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    .films-box { display: grid; gap: 12px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+    .films [hidden] { display: none !important; }
+    .films input { width: 100%; min-width: 0; padding: 11px 16px; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; }
+    .films input:focus-visible { outline: 2px solid var(--imdb); outline-offset: 1px; }
+    .films input:disabled { opacity: .4; }
+    .key-row { display: flex; gap: 8px; margin-top: 10px; }
+    .films-note { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+    .films-note a { color: var(--imdb); }
+    .films-btn { padding: 13px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .films-btn.primary { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
+    .films-btn.quiet { background: none; border: 0; padding: 4px; color: var(--text-dim); font-size: 10px; justify-self: center; }
+    .compare { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+    .compare::after { content: 'VS'; position: absolute; left: 50%; top: 190px; translate: -50% -50%; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); border: 1px solid var(--line-bright); font-family: var(--display); font-size: 15px; z-index: 2; pointer-events: none; }
+    .side { display: grid; gap: 8px; min-width: 0; }
+    .side h2 { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; text-align: center; color: var(--text-muted); }
+    .side:first-child h2 { color: var(--imdb); }
+    .results { list-style: none; display: grid; gap: 4px; }
+    .results:empty { display: none; }
+    .results button { width: 100%; display: grid; gap: 2px; text-align: left; padding: 10px 12px; font-size: 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+    .results button:hover { border-color: var(--imdb); }
+    .results span:last-child { font-size: 12px; color: var(--text-muted); }
+    .film { display: grid; gap: 4px; text-align: center; overflow-wrap: anywhere; }
+    .frame, .film-slot:empty::before { position: relative; aspect-ratio: 2 / 3; width: 100%; border-radius: 16px; overflow: hidden; }
+    .frame { background: linear-gradient(160deg, #2A2A33, #101014); border: 1px solid var(--line-bright); }
+    .film-slot:empty::before { content: '?'; display: grid; place-items: center; border: 1px dashed var(--line-bright); font-family: var(--display); font-size: 56px; color: var(--text-dim); }
+    #side-anchor .frame { border-color: var(--imdb); }
+    .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .film-rating { position: absolute; inset: auto 0 0; padding: 46px 0 8px; background: linear-gradient(transparent, rgba(0,0,0,.88)); font-family: var(--display); font-size: clamp(56px, 17vw, 84px); line-height: 1; }
+    #side-anchor .film-rating { color: var(--imdb); }
+    .film-title { font-weight: 700; font-size: 14px; margin-top: 4px; text-wrap: balance; }
+    .film-warn { color: var(--danger); font-size: 13px; font-weight: 700; }
+    .rail { position: relative; height: 30px; margin: 0 8px; }
+    .rail::before { content: ''; position: absolute; inset: 6px 0 auto; height: 6px; border-radius: 9px; background: var(--raised); }
+    .rail i { position: absolute; top: 6px; height: 6px; }
+    .rail .gap { left: calc(min(var(--a), var(--b)) * 10%); width: calc((max(var(--a), var(--b)) - min(var(--a), var(--b))) * 10%); background: rgba(245,197,24,.45); }
+    .rail .pin { top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 3px solid var(--surface); transition: left .5s var(--ease); }
+    .rail .a { left: calc(var(--a) * 10%); background: var(--imdb); }
+    .rail .b { left: calc(var(--b) * 10%); background: var(--text); }
+    .rail span { position: absolute; bottom: -2px; font: 500 9px var(--mono); color: var(--text-dim); }
+    .rail span:last-child { right: 0; }
+    .verdict { text-align: center; font-family: var(--display); font-size: 22px; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
+    .film-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .played summary { cursor: pointer; font-size: 13px; color: var(--text-muted); }
+    .played ol { margin: 8px 0 8px 20px; font-size: 14px; line-height: 1.8; }
 
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--player-color);
-      transition: opacity 0.3s ease, background 0.3s ease;
-    }
-
-    .card::after {
-      content: '';
-      position: absolute;
-      top: -40%;
-      right: -30%;
-      width: 80%;
-      height: 100%;
-      background: radial-gradient(circle, var(--player-color) 0%, transparent 60%);
-      opacity: 0.09;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .player-tag {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .player-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.15em;
-      color: var(--text-dim);
-      padding: 4px 8px;
-      border: 1px solid var(--border-bright);
-      border-radius: 4px;
-    }
-
-    .player-label {
-      font-family: 'Anton', sans-serif;
-      font-size: 22px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--player-color);
-      transition: color 0.3s ease;
-    }
-
-    .remove-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: transparent;
-      border: none;
-      color: var(--text-dim);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-    }
-    .remove-btn:hover { color: var(--danger); background: var(--danger-dim); }
-    .remove-btn:active { transform: scale(0.92); }
-
-    /* Big counter */
-    .counter {
-      position: relative;
-      text-align: center;
-      padding: 8px 0 4px;
-      z-index: 2;
-    }
-
-    .counter-number {
-      font-family: 'Anton', sans-serif;
-      font-size: clamp(72px, 18vw, 96px);
-      line-height: 0.85;
-      letter-spacing: -0.02em;
-      color: var(--player-color);
-      filter: drop-shadow(0 0 24px var(--player-color));
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .counter-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* Chunkier segments — replaces stars */
-    .segments {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    .seg {
-      flex: 1;
-      max-width: 90px;
-      height: 10px;
-      background: var(--text-faint);
-      border-radius: 3px;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .seg.filled {
-      background: var(--player-color);
-      box-shadow: 0 0 14px var(--player-color);
-      animation: segPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes segPop {
-      0% { transform: scaleX(0.3); opacity: 0; }
-      100% { transform: scaleX(1); opacity: 1; }
-    }
-
-    /* Mark correct chip */
-    .correct-chip {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 6px;
-      background: transparent;
-      border: 1px dashed var(--border-bright);
-      color: var(--text-muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .correct-chip:hover:not(:disabled) {
-      border-color: var(--success);
-      border-style: solid;
-      color: var(--success);
-      background: var(--success-dim);
-    }
-    .correct-chip:active:not(:disabled) { transform: scale(0.98); }
-
-    .correct-chip.active {
-      background: var(--success-dim);
-      border: 1px solid var(--success);
-      color: var(--success);
-      border-style: solid;
-    }
-    .correct-chip.active::before { content: '★'; font-size: 12px; }
-    .correct-chip:disabled { opacity: 0.3; cursor: not-allowed; }
-
-    /* Life buttons */
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .life-btn {
-      padding: 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border-bright);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 24px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      user-select: none;
-      -webkit-user-select: none;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .life-btn .btn-sub {
-      display: block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .life-btn:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--text-dim); }
-    .life-btn:active:not(:disabled) { transform: scale(0.96); }
-
-    .life-btn.plus {
-      background: var(--bg-elevated);
-      color: var(--player-color);
-      border-color: var(--player-color);
-    }
-    .life-btn.plus:hover:not(:disabled) {
-      background: var(--player-color);
-      color: var(--bg);
-    }
-    .life-btn.plus:hover:not(:disabled) .btn-sub { color: var(--bg); }
-    .life-btn:disabled { opacity: 0.25; cursor: not-allowed; }
-
-    /* ============ EMPTY SLOT — Tap to Cast ============ */
-    .slot-empty {
-      background: transparent;
-      border: 1px dashed var(--border-bright);
-      border-radius: 12px;
-      overflow: hidden;
-      transition: all 0.25s ease;
-      animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .slot-activate {
-      width: 100%;
-      min-height: 88px;
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 22px;
-      font-family: inherit;
-      text-align: left;
-      transition: all 0.25s ease;
-    }
-
-    .slot-activate:hover {
-      color: var(--text);
-    }
-
-    .slot-empty:hover {
-      border-color: var(--player-color);
-      border-style: solid;
-      background: var(--bg-card);
-    }
-
-    .slot-empty:hover .slot-dot {
-      opacity: 1;
-      transform: scale(1.2);
-      box-shadow: 0 0 12px var(--player-color);
-    }
-
-    .slot-empty:hover .slot-label {
-      color: var(--player-color);
-    }
-
-    .slot-tag {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .slot-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.15em;
-      color: var(--text-dim);
-      padding: 4px 8px;
-      border: 1px solid var(--border-bright);
-      border-radius: 4px;
-      transition: all 0.25s ease;
-    }
-
-    .slot-empty:hover .slot-num {
-      border-color: var(--player-color);
-      color: var(--player-color);
-    }
-
-    .slot-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--player-color);
-      opacity: 0.4;
-      transition: all 0.25s ease;
-    }
-
-    .slot-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      transition: color 0.25s ease;
-    }
-
-    .slot-label .plus {
-      font-size: 16px;
-      font-weight: 400;
-      line-height: 1;
-    }
-
-    /* ============ ELIMINATED ============ */
-    .card.eliminated {
-      border-color: var(--danger);
-      background: linear-gradient(180deg, rgba(255, 61, 61, 0.05), var(--bg-card));
-    }
-    .card.eliminated::before {
-      background: var(--danger);
-      animation: borderPulse 2s ease-in-out infinite;
-    }
-    .card.eliminated::after { opacity: 0; }
-
-    @keyframes borderPulse {
-      0%, 100% { opacity: 0.5; }
-      50% { opacity: 1; }
-    }
-
-    .card.eliminated .player-label {
-      color: var(--text-dim);
-      text-decoration: line-through;
-      text-decoration-thickness: 1px;
-      text-decoration-color: var(--danger);
-    }
-
-    .card.eliminated .counter-number {
-      font-size: clamp(48px, 12vw, 64px);
-      letter-spacing: 0.16em;
-      color: var(--danger);
-      filter: drop-shadow(0 0 16px var(--danger));
-    }
-
-    .card.eliminated .counter-label {
-      color: var(--danger);
-      opacity: 0.7;
-    }
-
-    .card.eliminated .seg {
-      background: rgba(255, 61, 61, 0.12);
-      box-shadow: none;
-    }
-
-    .card.eliminated .correct-chip {
-      opacity: 0.25;
-      pointer-events: none;
-    }
-
-    .card.eliminated .life-btn.plus {
-      color: var(--text);
-      border-color: var(--border-bright);
-      background: var(--bg-elevated);
-    }
-    .card.eliminated .life-btn.plus:hover:not(:disabled) {
-      background: var(--success);
-      color: var(--bg);
-      border-color: var(--success);
-    }
-
-    /* ============ WINNER ============ */
-    .card.winner {
-      border-color: var(--imdb);
-      background: linear-gradient(180deg, rgba(245, 197, 24, 0.08), var(--bg-card));
-    }
-    .card.winner::before {
-      background: var(--imdb);
-      box-shadow: 0 0 24px var(--imdb);
-      height: 4px;
-    }
-
-    .card.winner .player-label::after {
-      content: '★ Take';
-      display: inline-block;
-      margin-left: 10px;
-      padding: 3px 9px;
-      background: var(--imdb);
-      color: var(--bg);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      border-radius: 999px;
-      vertical-align: middle;
-      transform: translateY(-3px);
-    }
+    /* ============ PLAYERS ============ */
+    .players-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 640px) { .players-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 960px) { .players-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1100px) { .players-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .card { position: relative; display: grid; gap: 10px; padding: 12px; overflow: hidden; background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--player-color) 16%, transparent), transparent 70%), var(--surface); border: 1px solid var(--line); border-radius: var(--r); animation: rise .35s var(--ease); }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .player-num { display: none; }
+    .player-label { font-family: var(--display); font-size: 17px; letter-spacing: .05em; text-transform: uppercase; color: var(--player-color); white-space: nowrap; }
+    .remove-btn { width: 28px; height: 28px; display: grid; place-items: center; background: none; border: 0; border-radius: 50%; color: var(--text-dim); }
+    .remove-btn:hover { color: var(--danger); background: var(--raised); }
+    .counter { text-align: center; }
+    .counter-number { font-family: var(--display); font-size: 72px; line-height: 1; color: var(--player-color); font-variant-numeric: tabular-nums; }
+    .counter-label { font: 700 9px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+    .segments { display: flex; gap: 5px; }
+    .seg { flex: 1; height: 6px; border-radius: 9px; background: var(--raised); transition: background-color .3s; }
+    .seg.filled { background: var(--player-color); }
+    .correct-chip { min-height: 38px; padding: 8px 4px; background: none; border: 1px solid var(--line-bright); border-radius: 999px; font: 700 9px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+    .correct-chip:hover:not(:disabled) { border-color: var(--success); color: var(--success); }
+    .correct-chip.active { background: var(--success); border-color: var(--success); color: var(--bg); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .life-btn { padding: 8px 0 7px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; font-size: 24px; font-weight: 700; line-height: 1.1; user-select: none; -webkit-user-select: none; }
+    .life-btn.plus { color: var(--player-color); }
+    .life-btn:hover:not(:disabled) { border-color: var(--line-bright); }
+    .btn-sub { display: block; font: 700 8px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+    .slot-empty { border: 1px dashed var(--line-bright); border-radius: var(--r); animation: rise .35s var(--ease); }
+    .slot-empty:hover { border-color: var(--player-color); }
+    .slot-activate { width: 100%; height: 100%; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; background: none; border: 0; }
+    .slot-tag { display: none; }
+    .slot-label { display: flex; align-items: center; gap: 6px; font: 700 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+    .slot-label .plus { font-size: 18px; color: var(--player-color); }
+    .card.eliminated { border-color: var(--danger); background: var(--surface); }
+    .card.eliminated .player-label { color: var(--text-dim); text-decoration: line-through var(--danger); }
+    .card.eliminated .counter-number { color: var(--danger); }
+    .card.eliminated .counter-label { color: var(--danger); }
+    .card.eliminated .correct-chip { visibility: hidden; }
+    .card.winner { border-color: var(--imdb); box-shadow: 0 0 0 1px var(--imdb), 0 0 40px rgba(245,197,24,.2); }
+    .card.winner .counter-label::after { content: ' · ★ Top billing'; color: var(--imdb); }
 
     /* ============ GAME OVER ============ */
-    .game-over {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 10, 10, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .game-over.show { display: flex; animation: overlayIn 0.4s ease-out; }
+    .game-over { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(8,8,10,.97); }
+    .game-over.show { display: flex; }
+    .game-over-card { width: 100%; max-width: 480px; padding: 40px 24px 24px; text-align: center; background: radial-gradient(100% 60% at 50% 0%, rgba(245,197,24,.2), transparent 70%), var(--surface); border: 1px solid var(--line-bright); border-radius: 32px; animation: rise .5s var(--ease); }
+    .go-label { font: 700 11px var(--mono); letter-spacing: .32em; text-transform: uppercase; color: var(--danger); }
+    .go-title { font: 400 clamp(88px, 28vw, 130px)/1 var(--display); text-transform: uppercase; }
+    .go-divider { color: var(--imdb); margin: 8px 0 16px; }
+    .go-credit { font: 700 10px var(--mono); letter-spacing: .32em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+    .go-winner { display: inline-flex; align-items: center; gap: 12px; font: 400 52px/1 var(--display); text-transform: uppercase; color: var(--imdb); }
+    .winner-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--winner-color, var(--imdb)); }
+    .go-subnote { margin: 8px 0 28px; font-size: 13px; color: var(--text-muted); }
+    .go-actions { display: grid; gap: 8px; }
+    .go-btn { padding: 16px; border: 1px solid var(--line-bright); border-radius: 999px; background: none; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .go-btn.primary { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
 
-    @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
-
-    .game-over-card {
-      max-width: 480px;
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-bright);
-      border-radius: 16px;
-      padding: 56px 32px 32px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      animation: cardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes cardRise {
-      from { opacity: 0; transform: translateY(20px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .game-over-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 50%;
-      height: 2px;
-      background: var(--imdb);
-      box-shadow: 0 0 24px var(--imdb);
-    }
-
-    .game-over-card::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 30%;
-      height: 1px;
-      background: var(--imdb);
-      opacity: 0.4;
-    }
-
-    .go-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.32em;
-      text-transform: uppercase;
-      color: var(--danger);
-      margin-bottom: 14px;
-    }
-
-    .go-title {
-      font-family: 'Anton', sans-serif;
-      font-size: 88px;
-      line-height: 0.86;
-      letter-spacing: -0.01em;
-      text-transform: uppercase;
-      margin-bottom: 36px;
-    }
-
-    .go-divider {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin: 0 0 24px;
-      color: var(--text-dim);
-      font-size: 12px;
-    }
-    .go-divider::before, .go-divider::after {
-      content: '';
-      flex: 0 0 60px;
-      height: 1px;
-      background: var(--border-bright);
-    }
-    .go-divider .star { color: var(--imdb); font-size: 14px; }
-
-    .go-credit {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.32em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .go-winner {
-      font-family: 'Anton', sans-serif;
-      font-size: 52px;
-      line-height: 0.95;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      color: var(--imdb);
-    }
-    .go-winner .winner-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--winner-color, var(--imdb));
-      box-shadow: 0 0 16px var(--winner-color, var(--imdb));
-    }
-
-    .go-subnote {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin: 4px 0 32px;
-      line-height: 1.5;
-      font-style: italic;
-    }
-
-    .go-actions { display: flex; flex-direction: column; gap: 10px; }
-
-    .go-btn {
-      padding: 15px 24px;
-      border: none;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .go-btn.primary { background: var(--imdb); color: var(--bg); }
-    .go-btn.primary:hover { box-shadow: 0 0 24px rgba(245, 197, 24, 0.4); transform: translateY(-1px); }
-
-    .go-btn.ghost {
-      background: transparent;
-      border: 1px solid var(--border-bright);
-      color: var(--text);
-    }
-    .go-btn.ghost:hover { background: var(--bg-elevated); border-color: var(--text-muted); }
-    .go-btn:active { transform: scale(0.97); }
-
-    /* ============ HELP ============ */
-    .help {
-      max-width: 1200px;
-      margin: 16px auto 0;
-      padding: 0 20px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: var(--text-dim);
-      letter-spacing: 0.15em;
-      text-align: center;
-      line-height: 1.8;
-      text-transform: uppercase;
-    }
-
+    /* ============ HELP & FOOTER ============ */
+    .help { max-width: 1200px; margin: 28px auto 0; padding: 0 20px; text-align: center; font: 500 10px/1.8 var(--mono); letter-spacing: .15em; text-transform: uppercase; color: var(--text-dim); }
     .help .dot-sep { color: var(--imdb); margin: 0 6px; }
+    .footer { max-width: 760px; margin: 48px auto 32px; padding: 28px 20px 0; border-top: 1px solid var(--line); text-align: center; }
+    .footer-copy { font: 700 10px var(--mono); letter-spacing: .22em; color: var(--text-dim); margin-bottom: 14px; }
+    .footer-credits { font-size: 12px; line-height: 1.65; color: var(--text-muted); font-style: italic; }
+    .footer-credits .nick { color: var(--text); font-style: normal; }
 
-    /* ============ FOOTER ============ */
-    .footer {
-      max-width: 760px;
-      margin: 64px auto 32px;
-      padding: 28px 20px 0;
-      border-top: 1px solid var(--border);
-      text-align: center;
-    }
-
-    .footer-copy {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 16px;
-    }
-
-    .footer-credits {
-      font-size: 12px;
-      line-height: 1.65;
-      color: var(--text-muted);
-      max-width: 540px;
-      margin: 0 auto;
-      font-style: italic;
-    }
-
-    .footer-credits .nick {
-      color: var(--text);
-      font-style: normal;
-      font-weight: 500;
-    }
-
-    /* ============ RESPONSIVE ============ */
-    @media (min-width: 640px) {
-      .players-grid {
-        grid-template-columns: repeat(2, 1fr);
-        padding: 16px 24px 48px;
-        gap: 16px;
-      }
-      .nav { padding: 14px 24px; }
-      .marquee { padding: 18px 28px 8px; }
-      .icon-btn { width: 42px; height: 42px; }
-      .go-title { font-size: 110px; }
-      .go-winner { font-size: 64px; }
-    }
-
-    @media (min-width: 1024px) {
-      .players-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; }
-    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
   <nav class="nav">
-    <a href="index.html" class="nav-back">
+    <a href="index.html" class="nav-back" aria-label="Home">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <path d="M19 12H5M12 19l-7-7 7-7"/>
       </svg>
-      Home
+      <span class="nav-home">Home</span>
     </a>
-    <span class="nav-mark"><span class="star">★</span>Scoreboard</span>
+    <span class="nav-mark"><span class="star">★</span>Top Billing</span>
     <div class="nav-actions">
+      <button id="settings-btn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
       <button id="timer-toggle" class="icon-btn" aria-label="Timer settings" title="Timer settings">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="12" cy="13" r="8"/>
@@ -1027,7 +272,48 @@
     </button>
   </div>
 
+  <div class="table">
+  <section class="films" aria-label="Film lookup">
+    <div class="films-box">
+      <button class="mode-chip" id="mode-chip" type="button" aria-haspopup="dialog"></button>
+      <p class="target" id="target" aria-live="polite"></p>
+      <div class="compare" id="compare">
+        <div class="side" id="side-anchor">
+          <h2>Anchor</h2>
+          <form role="search">
+            <input type="search" autocomplete="off" enterkeyhint="search" aria-label="Search anchor" placeholder="Search anchor">
+          </form>
+          <p class="films-note" role="status" hidden></p>
+          <ul class="results"></ul>
+          <div class="film-slot" aria-live="polite"></div>
+        </div>
+        <div class="side" id="side-next">
+          <h2>Next guess</h2>
+          <form role="search">
+            <input type="search" autocomplete="off" enterkeyhint="search" aria-label="Search guess" placeholder="Search guess">
+          </form>
+          <p class="films-note" role="status" hidden></p>
+          <ul class="results"></ul>
+          <div class="film-slot" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="rail" id="rail" aria-hidden="true" hidden><i class="gap"></i><i class="pin a"></i><i class="pin b"></i><span>0</span><span>10</span></div>
+      <p class="verdict" id="verdict" role="status" hidden></p>
+      <p class="ruling" id="ruling" role="status" hidden></p>
+      <div class="film-actions" id="film-actions" hidden>
+        <button class="films-btn" type="button" id="keep-anchor">Keep anchor</button>
+        <button class="films-btn" type="button" id="new-anchor">Set new anchor</button>
+      </div>
+      <details class="played" id="played" hidden>
+        <summary id="played-count"></summary>
+        <ol id="played-list"></ol>
+        <button class="films-btn" type="button" id="undo-film">Undo last film</button>
+      </details>
+    </div>
+  </section>
+
   <main class="players-grid" id="players"></main>
+  </div>
 
   <p class="help">
     Tap empty slots to cast players
@@ -1047,14 +333,53 @@
       and <span class="nick">Naoise "Shrek 2 is better than Jaws" O'Shea</span>
       on a 12 hour journey through France 🇫🇷
     </p>
+    <p class="footer-credits">Film data from <a href="https://www.omdbapi.com/" style="color:inherit">OMDb</a> (CC BY-NC 4.0).</p>
   </footer>
+
+  <dialog class="settings" id="settings" aria-labelledby="settings-title">
+    <form method="dialog" id="settings-form">
+      <h2 id="settings-title">Settings</h2>
+      <fieldset>
+        <legend>Game mode</legend>
+        <div class="modes-row">
+          <label><input type="radio" name="mode" value="inframe"><span>In Frame</span></label>
+          <label><input type="radio" name="mode" value="drift"><span>Drift</span></label>
+          <label><input type="radio" name="mode" value="ascending"><span>Ascending</span></label>
+          <label><input type="radio" name="mode" value="descending"><span>Descending</span></label>
+          <label><input type="radio" name="mode" value="switchback"><span>Switchback</span></label>
+        </div>
+      </fieldset>
+      <div class="stepper" id="threshold">
+        <span class="stepper-label">Threshold</span>
+        <button type="button" data-step="-0.5" aria-label="Narrow the threshold">−</button>
+        <output aria-live="polite"></output>
+        <button type="button" data-step="0.5" aria-label="Widen the threshold">+</button>
+      </div>
+      <fieldset id="switchback-options">
+        <legend>Switchback</legend>
+        <label>Ceiling <input type="number" name="ceiling" min="0" max="10" step="0.1" inputmode="decimal"></label>
+        <label>Floor <input type="number" name="floor" min="0" max="10" step="0.1" inputmode="decimal"></label>
+        <label>Starts going
+          <select name="start"><option value="1">Up</option><option value="-1">Down</option></select>
+        </label>
+      </fieldset>
+      <details class="advanced">
+        <summary>Advanced</summary>
+        <label>OMDb API key
+          <input type="text" name="key" autocomplete="off" spellcheck="false" placeholder="Using the built-in key">
+        </label>
+        <p class="films-note">Leave blank for the built-in key. A key you add stays in this browser.</p>
+      </details>
+      <button class="films-btn primary" type="submit">Done</button>
+    </form>
+  </dialog>
 
   <div class="game-over" id="game-over">
     <div class="game-over-card">
       <div class="go-label" id="go-label">Time's Up</div>
       <h2 class="go-title" id="go-title">Wrap</h2>
       <div class="go-divider"><span class="star">★</span></div>
-      <div class="go-credit">Directed By</div>
+      <div class="go-credit">Top Billing</div>
       <div class="go-winner" id="go-winner">
         <span class="winner-dot" id="go-winner-dot"></span>
         <span id="go-winner-name">Player 1</span>
@@ -1067,406 +392,7 @@
     </div>
   </div>
 
-  <script>
-    const COLORS = [
-      '#F5C518', // 1 — IMDB Yellow
-      '#FF5C5C', // 2 — Coral
-      '#4ECDC4', // 3 — Cyan
-      '#C7F464', // 4 — Lime
-      '#FF8C42', // 5 — Tangerine
-      '#B388FF', // 6 — Violet
-      '#FF66B3', // 7 — Hot Pink
-      '#6FE7B6', // 8 — Mint
-    ];
-
-    const MAX_LIVES = 3;
-    const TOTAL_SLOTS = 8;
-    const DEFAULT_ACTIVE = 3;
-
-    // Always 8 slots, persistent. First 3 active by default; slots 4-8 are dotted empty placeholders.
-    let slots = Array.from({ length: TOTAL_SLOTS }, (_, i) => ({
-      id: `s${i + 1}`,
-      num: i + 1,
-      active: i < DEFAULT_ACTIVE,
-      lives: MAX_LIVES,
-      lastCorrectAt: null,
-    }));
-
-    const timer = {
-      durationMin: 0,
-      startedAt: null,
-      pausedAt: null,
-      pausedTotalMs: 0,
-      expired: false,
-    };
-
-    let gameOver = false;
-
-    function colorFor(num) { return COLORS[(num - 1) % COLORS.length]; }
-
-    function timerIsActive() { return timer.durationMin > 0 && timer.startedAt !== null; }
-    function timerIsRunning() { return timerIsActive() && timer.pausedAt === null && !timer.expired; }
-
-    function getTimerRemainingMs() {
-      if (timer.durationMin === 0) return null;
-      const durationMs = timer.durationMin * 60 * 1000;
-      if (!timer.startedAt) return durationMs;
-      const now = timer.pausedAt || Date.now();
-      const elapsed = now - timer.startedAt - timer.pausedTotalMs;
-      return Math.max(0, durationMs - elapsed);
-    }
-
-    function formatTime(ms) {
-      if (ms === null) return '--:--';
-      const totalSec = Math.ceil(ms / 1000);
-      const min = Math.floor(totalSec / 60);
-      const sec = totalSec % 60;
-      return `${min}:${String(sec).padStart(2, '0')}`;
-    }
-
-    function activeSlots() { return slots.filter(s => s.active); }
-
-    function getLastCorrectPlayer() {
-      let max = 0;
-      let winner = null;
-      for (const s of slots) {
-        if (s.active && s.lastCorrectAt && s.lastCorrectAt > max) {
-          max = s.lastCorrectAt;
-          winner = s;
-        }
-      }
-      return winner;
-    }
-
-    function getSurvivorWinner() {
-      const active = activeSlots();
-      if (active.length < 2) return null;
-      const alive = active.filter(s => s.lives > 0);
-      return alive.length === 1 ? alive[0] : null;
-    }
-
-    function resolveTimerWinner() {
-      const lc = getLastCorrectPlayer();
-      if (lc) return lc;
-      const alive = activeSlots().filter(s => s.lives > 0);
-      if (alive.length === 0) return null;
-      alive.sort((a, b) => b.lives - a.lives || a.num - b.num);
-      return alive[0];
-    }
-
-    const grid = document.getElementById('players');
-    const statusEl = document.getElementById('status-text');
-    const resetBtn = document.getElementById('reset-btn');
-    const timerToggle = document.getElementById('timer-toggle');
-    const timerPanel = document.getElementById('timer-panel');
-    const timerDisplay = document.getElementById('timer-display');
-    const timerTimeEl = document.getElementById('timer-time');
-    const timerStartBtn = document.getElementById('timer-start');
-    const timerStartLabel = document.getElementById('timer-start-label');
-    const timerStartIcon = document.getElementById('timer-start-icon');
-    const timerResetBtn = document.getElementById('timer-reset');
-    const durationRow = document.getElementById('duration-row');
-    const gameOverEl = document.getElementById('game-over');
-    const goTitleEl = document.getElementById('go-title');
-    const goLabelEl = document.getElementById('go-label');
-    const goWinnerNameEl = document.getElementById('go-winner-name');
-    const goWinnerDotEl = document.getElementById('go-winner-dot');
-    const goSubnoteEl = document.getElementById('go-subnote');
-
-    function render() {
-      const active = activeSlots();
-      const activeCount = active.length;
-      const aliveCount = active.filter(s => s.lives > 0).length;
-      const livesTotal = active.reduce((sum, s) => sum + s.lives, 0);
-
-      statusEl.innerHTML = activeCount === 0
-        ? 'EMPTY HOUSE · TAP A SLOT'
-        : `<strong>${aliveCount}</strong> OF ${activeCount} · ${livesTotal} TAKES`;
-
-      const lcPlayer = getLastCorrectPlayer();
-      const lcId = lcPlayer ? lcPlayer.id : null;
-      const winner = getSurvivorWinner();
-
-      grid.innerHTML = slots.map(s =>
-        s.active
-          ? renderActiveCard(s, winner && winner.id === s.id, s.id === lcId)
-          : renderEmptySlot(s)
-      ).join('');
-
-      renderTimer();
-      renderDurationButtons();
-      renderTimerControls();
-    }
-
-    function renderActiveCard(s, isWinner, isLastCorrect) {
-      const eliminated = s.lives === 0;
-      const color = colorFor(s.num);
-      const segments = Array.from({ length: MAX_LIVES }, (_, i) =>
-        `<span class="seg ${i < s.lives ? 'filled' : ''}"></span>`
-      ).join('');
-
-      const classes = ['card'];
-      if (eliminated) classes.push('eliminated');
-      if (isWinner) classes.push('winner');
-
-      const chipLabel = isLastCorrect ? 'Last Correct' : 'Mark Correct';
-      const counterNum = eliminated ? 'OUT' : String(s.lives).padStart(2, '0');
-      const counterLabel = eliminated ? 'Fade Out' : 'Takes Left';
-
-      return `
-        <article class="${classes.join(' ')}" style="--player-color: ${color}" data-id="${s.id}">
-          <div class="card-head">
-            <div class="player-tag">
-              <span class="player-num">P${String(s.num).padStart(2, '0')}</span>
-              <span class="player-label">Player ${s.num}</span>
-            </div>
-            <button class="remove-btn" data-action="remove" data-id="${s.id}" aria-label="Remove Player ${s.num}" title="Cut Player ${s.num}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
-          </div>
-          <div class="counter">
-            <div class="counter-number">${counterNum}</div>
-            <div class="counter-label">${counterLabel}</div>
-          </div>
-          <div class="segments">${segments}</div>
-          <button class="correct-chip ${isLastCorrect ? 'active' : ''}" data-action="correct" data-id="${s.id}" ${eliminated ? 'disabled' : ''} aria-pressed="${isLastCorrect}">
-            ${chipLabel}
-          </button>
-          <div class="controls">
-            <button class="life-btn minus" data-action="dec" data-id="${s.id}" ${s.lives === 0 ? 'disabled' : ''} aria-label="Lose a take">
-              −<span class="btn-sub">Miss</span>
-            </button>
-            <button class="life-btn plus" data-action="inc" data-id="${s.id}" ${s.lives === MAX_LIVES ? 'disabled' : ''} aria-label="Gain a take">
-              +<span class="btn-sub">${eliminated ? 'Revive' : 'Clutch'}</span>
-            </button>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderEmptySlot(s) {
-      const color = colorFor(s.num);
-      return `
-        <article class="slot-empty" style="--player-color: ${color}" data-id="${s.id}">
-          <button class="slot-activate" data-action="activate" data-id="${s.id}" aria-label="Cast Player ${s.num}">
-            <span class="slot-tag">
-              <span class="slot-num">P${String(s.num).padStart(2, '0')}</span>
-              <span class="slot-dot"></span>
-            </span>
-            <span class="slot-label">
-              <span class="plus">+</span>
-              <span>Cast Player ${s.num}</span>
-            </span>
-          </button>
-        </article>
-      `;
-    }
-
-    function renderTimer() {
-      if (timer.durationMin === 0) {
-        timerDisplay.classList.remove('show', 'running', 'paused', 'warning');
-        return;
-      }
-      timerDisplay.classList.add('show');
-      const remaining = getTimerRemainingMs();
-      timerTimeEl.textContent = formatTime(remaining);
-      timerDisplay.classList.toggle('running', timerIsRunning());
-      timerDisplay.classList.toggle('paused', timerIsActive() && timer.pausedAt !== null && !timer.expired);
-      timerDisplay.classList.toggle('warning', timerIsRunning() && remaining !== null && remaining < 60000);
-    }
-
-    function renderDurationButtons() {
-      durationRow.querySelectorAll('.duration-btn').forEach(btn => {
-        const min = parseInt(btn.dataset.min);
-        btn.classList.toggle('active', min === timer.durationMin);
-      });
-    }
-
-    function renderTimerControls() {
-      const noTimer = timer.durationMin === 0;
-      timerStartBtn.disabled = noTimer || timer.expired;
-      timerResetBtn.disabled = noTimer || (!timer.startedAt && !timer.expired);
-
-      if (timerIsRunning()) {
-        timerStartLabel.textContent = 'Cut';
-        timerStartIcon.innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
-      } else {
-        timerStartLabel.textContent = timer.pausedAt && !timer.expired ? 'Roll Again' : 'Roll';
-        timerStartIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
-      }
-    }
-
-    function tick() {
-      if (!timerIsRunning()) return;
-      const remaining = getTimerRemainingMs();
-      if (remaining !== null && remaining <= 0) {
-        timer.expired = true;
-        timer.pausedAt = Date.now();
-        triggerGameOver('timer');
-        return;
-      }
-      renderTimer();
-    }
-    setInterval(tick, 250);
-
-    function triggerGameOver(reason) {
-      gameOver = true;
-      document.body.classList.add('flash');
-      setTimeout(() => document.body.classList.remove('flash'), 700);
-
-      const winner = reason === 'timer' ? resolveTimerWinner() : getSurvivorWinner();
-
-      if (reason === 'timer') {
-        goLabelEl.textContent = "Time's Up";
-        goTitleEl.textContent = 'Wrap';
-      } else {
-        goLabelEl.textContent = 'Game Over';
-        goTitleEl.textContent = 'Cut';
-      }
-
-      if (winner) {
-        goWinnerNameEl.textContent = `Player ${winner.num}`;
-        goWinnerDotEl.style.setProperty('--winner-color', colorFor(winner.num));
-        if (winner.lastCorrectAt) {
-          goSubnoteEl.textContent = 'with the last correct guess.';
-        } else if (reason === 'timer') {
-          goSubnoteEl.textContent = 'most takes standing — no correct guesses marked.';
-        } else {
-          goSubnoteEl.textContent = 'last star left in the house.';
-        }
-      } else {
-        goWinnerNameEl.textContent = 'No One';
-        goWinnerDotEl.style.setProperty('--winner-color', 'var(--text-dim)');
-        goSubnoteEl.textContent = 'everyone faded out at the same beat.';
-      }
-
-      gameOverEl.classList.add('show');
-      render();
-    }
-
-    function dismissGameOver() {
-      gameOverEl.classList.remove('show');
-    }
-
-    function fullReset() {
-      slots.forEach((s, i) => {
-        s.active = i < DEFAULT_ACTIVE;
-        s.lives = MAX_LIVES;
-        s.lastCorrectAt = null;
-      });
-      timer.startedAt = null;
-      timer.pausedAt = null;
-      timer.pausedTotalMs = 0;
-      timer.expired = false;
-      gameOver = false;
-      gameOverEl.classList.remove('show');
-      render();
-    }
-
-    grid.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-action]');
-      if (!target) return;
-
-      const action = target.dataset.action;
-      const id = target.dataset.id;
-      const slot = slots.find(s => s.id === id);
-      if (!slot) return;
-
-      if (action === 'activate') {
-        slot.active = true;
-        slot.lives = MAX_LIVES;
-        slot.lastCorrectAt = null;
-        render();
-      } else if (action === 'remove') {
-        // Deactivate: turn the active card back into a dotted empty slot
-        slot.active = false;
-        slot.lives = MAX_LIVES;
-        slot.lastCorrectAt = null;
-        render();
-      } else if (action === 'inc') {
-        if (slot.lives < MAX_LIVES) {
-          slot.lives++;
-          render();
-        }
-      } else if (action === 'dec') {
-        if (slot.lives > 0) {
-          slot.lives--;
-          slot.lastCorrectAt = null;
-          render();
-          if (getSurvivorWinner() && !gameOver) {
-            if (timerIsRunning()) timer.pausedAt = Date.now();
-            triggerGameOver('survivor');
-          }
-        }
-      } else if (action === 'correct') {
-        if (slot.lives === 0) return;
-        slot.lastCorrectAt = Date.now();
-        render();
-      }
-    });
-
-    resetBtn.addEventListener('click', () => {
-      activeSlots().forEach(s => { s.lives = MAX_LIVES; s.lastCorrectAt = null; });
-      timer.startedAt = null;
-      timer.pausedAt = null;
-      timer.pausedTotalMs = 0;
-      timer.expired = false;
-      gameOver = false;
-      gameOverEl.classList.remove('show');
-      render();
-    });
-
-    timerToggle.addEventListener('click', () => {
-      timerPanel.classList.toggle('open');
-      timerToggle.classList.toggle('active', timerPanel.classList.contains('open'));
-    });
-
-    timerDisplay.addEventListener('click', () => {
-      timerPanel.classList.add('open');
-      timerToggle.classList.add('active');
-    });
-
-    durationRow.addEventListener('click', (e) => {
-      const btn = e.target.closest('.duration-btn');
-      if (!btn) return;
-      const min = parseInt(btn.dataset.min);
-      timer.durationMin = min;
-      timer.startedAt = null;
-      timer.pausedAt = null;
-      timer.pausedTotalMs = 0;
-      timer.expired = false;
-      render();
-    });
-
-    timerStartBtn.addEventListener('click', () => {
-      if (timer.durationMin === 0 || timer.expired) return;
-      if (!timer.startedAt) {
-        timer.startedAt = Date.now();
-        timer.pausedAt = null;
-        timer.pausedTotalMs = 0;
-      } else if (timer.pausedAt) {
-        timer.pausedTotalMs += Date.now() - timer.pausedAt;
-        timer.pausedAt = null;
-      } else {
-        timer.pausedAt = Date.now();
-      }
-      render();
-    });
-
-    timerResetBtn.addEventListener('click', () => {
-      timer.startedAt = null;
-      timer.pausedAt = null;
-      timer.pausedTotalMs = 0;
-      timer.expired = false;
-      render();
-    });
-
-    document.getElementById('go-new-game').addEventListener('click', fullReset);
-    document.getElementById('go-dismiss').addEventListener('click', dismissGameOver);
-
-    render();
-  </script>
+  <script src="play.js" defer></script>
+  <script src="films.js" defer></script>
 </body>
 </html>
