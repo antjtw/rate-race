@@ -75,6 +75,12 @@
     .modes-row span { display: block; padding: 9px 13px; background: var(--raised); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; }
     .modes-row input:checked + span { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
     .modes-row input:focus-visible + span { outline: 2px solid var(--imdb); outline-offset: 2px; }
+    .thresholds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stepper { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 2px; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; text-align: center; }
+    .stepper-label { grid-column: 1 / -1; font: 700 9px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+    .stepper button { height: 40px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; font-size: 20px; font-weight: 700; }
+    .stepper output { font: 400 24px var(--display); }
+    .stepper.idle { opacity: .4; }
     .target { text-align: center; font-size: 13px; color: var(--text-muted); text-wrap: balance; }
     .ruling { justify-self: center; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--success); color: var(--bg); }
     .ruling.miss { background: var(--danger); }
@@ -267,11 +273,25 @@
   <section class="films" aria-label="Film lookup">
     <div class="films-box">
       <div class="modes-row" role="radiogroup" aria-label="Game mode" id="modes">
+        <label><input type="radio" name="mode" value="drift"><span>Drift</span></label>
         <label><input type="radio" name="mode" value="ascending"><span>Ascending</span></label>
         <label><input type="radio" name="mode" value="descending"><span>Descending</span></label>
         <label><input type="radio" name="mode" value="switchback"><span>Switchback</span></label>
-        <label><input type="radio" name="mode" value="drift"><span>Drift</span></label>
         <label><input type="radio" name="mode" value="inframe"><span>In Frame</span></label>
+      </div>
+      <div class="thresholds" id="thresholds">
+        <div class="stepper" data-side="below">
+          <span class="stepper-label">Below</span>
+          <button type="button" data-step="-0.5" aria-label="Narrow the threshold below the anchor">−</button>
+          <output aria-live="polite"></output>
+          <button type="button" data-step="0.5" aria-label="Widen the threshold below the anchor">+</button>
+        </div>
+        <div class="stepper" data-side="above">
+          <span class="stepper-label">Above</span>
+          <button type="button" data-step="-0.5" aria-label="Narrow the threshold above the anchor">−</button>
+          <output aria-live="polite"></output>
+          <button type="button" data-step="0.5" aria-label="Widen the threshold above the anchor">+</button>
+        </div>
       </div>
       <p class="target" id="target" aria-live="polite"></p>
       <div class="compare" id="compare">
@@ -336,15 +356,6 @@
   <dialog class="settings" id="settings" aria-labelledby="settings-title">
     <form method="dialog" id="settings-form">
       <h2 id="settings-title">Settings</h2>
-      <label>Threshold
-        <select name="threshold">
-          <option value="0">Off</option>
-          <option value="2">Easy Rider · ±2.0</option>
-          <option value="1.5">Medium Cool · ±1.5</option>
-          <option value="1">Hard Knocks · ±1.0</option>
-          <option value="0.5">Razor's Edge · ±0.5</option>
-        </select>
-      </label>
       <fieldset>
         <legend>Switchback</legend>
         <label>Ceiling <input type="number" name="ceiling" min="0" max="10" step="0.1" inputmode="decimal"></label>

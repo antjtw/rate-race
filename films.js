@@ -3,8 +3,10 @@
 (() => {
   const KEY = 'omdb-key';
   const BUILT_IN_KEY = '3e012763'; // public by design; anyone can override it in Settings
-  const SETTINGS = 'settings-v1';
+  const SETTINGS = 'settings-v2';
   const DEFAULT_FRAME = 1.5; // In Frame needs a threshold, so it falls back to Medium Cool
+  const NAMED = { 2: 'Easy Rider', 1.5: 'Medium Cool', 1: 'Hard Knocks', 0.5: "Razor's Edge" };
+  const WIDEST = 5;
   const LOG = 'films-played-v1';
   const MIN_VOTES = 1000;
   const MIN_RUNTIME = 40;
@@ -20,7 +22,7 @@
     dialog = $('settings'), fields = $('settings-form').elements;
 
   let apiKey = store.get(KEY) || BUILT_IN_KEY;
-  let settings = { mode: 'ascending', threshold: 0, ceiling: 8.5, floor: 6, start: 1 };
+  let settings = { mode: 'drift', below: 0, above: 0, ceiling: 8.5, floor: 6, start: 1 };
   try { Object.assign(settings, JSON.parse(store.get(SETTINGS))); } catch {}
   let played = []; // { id, title, year, rating, votes, runtime, poster, correct, drift }
   try { played = JSON.parse(store.get(LOG)) || []; } catch {}
@@ -80,7 +82,8 @@
   });
 
   const tenths = n => Math.round(n * 10) / 10;
-  const limit = () => settings.threshold || (settings.mode === 'inframe' ? DEFAULT_FRAME : 0);
+  // How far a guess may stray on one side of the anchor. 0 = no limit.
+  const limit = side => settings[side] || (settings.mode === 'inframe' ? DEFAULT_FRAME : 0);
 
   // 1 = must go higher, -1 = must go lower, 0 = either way
   function direction() {
@@ -101,18 +104,31 @@
     if (diff === 0) return { result: 'tie', text: 'Dead on · clutch, win back a take' };
     const dir = direction();
     if (dir && Math.sign(diff) !== dir) return { result: 'miss', text: 'Miss · wrong way, lose a take' };
-    if (limit() && Math.abs(diff) > limit()) return { result: 'miss', text: 'Miss · outside the threshold, lose a take' };
+    const max = limit(diff > 0 ? 'above' : 'below');
+    if (max && Math.abs(diff) > max) return { result: 'miss', text: 'Miss · outside the threshold, lose a take' };
     return { result: 'correct', text: 'Correct · new anchor' };
   }
 
   function targetText(anchor) {
-    const dir = direction(), max = limit();
-    const way = dir > 0 ? 'higher' : dir < 0 ? 'lower' : settings.mode === 'drift' ? 'either way (sets the direction)' : 'either way';
     if (!anchor) return 'Search for a film to set the anchor.';
-    const r = parseFloat(anchor.rating);
-    const within = max ? `, within ${max.toFixed(1)}` : '';
-    const range = max ? ` (${Math.max(0, tenths(dir > 0 ? r : r - max)).toFixed(1)} to ${Math.min(10, tenths(dir < 0 ? r : r + max)).toFixed(1)})` : '';
-    return `Next guess: ${way} from ${anchor.rating}${within}${range}`;
+    const dir = direction(), r = parseFloat(anchor.rating);
+    const way = dir > 0 ? 'higher' : dir < 0 ? 'lower' : settings.mode === 'drift' ? 'either way (sets the direction)' : 'either way';
+    const below = limit('below'), above = limit('above');
+    const low = dir > 0 ? r : below ? Math.max(0, tenths(r - below)) : 0;
+    const high = dir < 0 ? r : above ? Math.min(10, tenths(r + above)) : 10;
+    const bounded = (dir <= 0 && below) || (dir >= 0 && above);
+    return `Next guess: ${way} from ${anchor.rating}${bounded ? ` (${low.toFixed(1)} to ${high.toFixed(1)})` : ''}`;
+  }
+
+  function renderThresholds() {
+    const dir = direction();
+    document.querySelectorAll('.stepper').forEach(box => {
+      const side = box.dataset.side, value = limit(side);
+      box.querySelector('output').textContent = value ? value.toFixed(1) : 'Any';
+      box.querySelector('.stepper-label').textContent =
+        `${side === 'below' ? 'Below' : 'Above'}${NAMED[value] ? ` · ${NAMED[value]}` : ''}`;
+      box.classList.toggle('idle', side === 'below' ? dir > 0 : dir < 0); // not in play this turn
+    });
   }
 
   function filmBlock(f, issues = []) {
@@ -222,6 +238,7 @@
     right.input.disabled = !anchor;
     right.show(guess && filmBlock(record(guess.film), guess.issues));
 
+    renderThresholds();
     $('target').textContent = targetText(anchor);
     const call = anchor && guess ? judge(anchor.rating, guess.film.imdbRating, guess.issues) : null;
     ruling.hidden = !call;
@@ -282,9 +299,18 @@
   }
   $('modes').addEventListener('change', e => { settings.mode = e.target.value; saveSettings(); });
 
+  $('thresholds').addEventListener('click', e => {
+    const button = e.target.closest('[data-step]');
+    if (!button) return;
+    const side = button.closest('.stepper').dataset.side;
+    const next = tenths(limit(side) + Number(button.dataset.step));
+    // In Frame cannot go unlimited, so it stops at the narrowest step
+    const floor = settings.mode === 'inframe' ? 0.5 : 0;
+    settings[side] = Math.min(WIDEST, Math.max(floor, next));
+    saveSettings();
+  });
+
   $('settings-btn').addEventListener('click', () => {
-    fields.threshold.value = limit();
-    fields.threshold.options[0].disabled = settings.mode === 'inframe';
     fields.ceiling.value = settings.ceiling;
     fields.floor.value = settings.floor;
     fields.start.value = settings.start;
@@ -297,9 +323,6 @@
       ? fallback : Math.min(10, Math.max(0, field.valueAsNumber));
     const ceiling = number(fields.ceiling, settings.ceiling), floor = number(fields.floor, settings.floor);
     if (floor < ceiling) Object.assign(settings, { ceiling, floor });
-    // Leave "Off" alone if the list is only showing In Frame's fallback
-    const picked = Number(fields.threshold.value);
-    if (picked !== limit()) settings.threshold = picked;
     settings.start = Number(fields.start.value);
     const key = fields.key.value.trim();
     store.set(KEY, key);
