@@ -18,6 +18,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { background: var(--bg); color: var(--text); font-family: 'Hanken Grotesk', sans-serif; min-height: 100vh; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+    html, body { overflow-x: clip; } /* nothing on this page should pan sideways */
     button, input { font: inherit; color: inherit; }
     button { cursor: pointer; touch-action: manipulation; transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--ease); }
     button:active:not(:disabled) { transform: scale(.96); }
@@ -70,13 +71,15 @@
 
     /* ============ FILM STAGE ============ */
     .modes-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-    .modes-row label { cursor: pointer; }
-    .modes-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .modes-row label { position: relative; cursor: pointer; }
+    .modes-row input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
     .modes-row span { display: block; padding: 9px 13px; background: var(--raised); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; }
     .modes-row input:checked + span { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
     .modes-row input:focus-visible + span { outline: 2px solid var(--imdb); outline-offset: 2px; }
     .mode-chip { justify-self: center; padding: 8px 16px; background: var(--raised); border: 1px solid var(--line-bright); border-radius: 999px; font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--imdb); }
     .settings [hidden] { display: none; }
+    .advanced summary { cursor: pointer; padding: 6px 0; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .advanced label { margin: 8px 0; }
     .stepper { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 2px; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; text-align: center; }
     .stepper-label { grid-column: 1 / -1; font: 700 9px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
     .stepper button { height: 40px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; font-size: 20px; font-weight: 700; }
@@ -92,7 +95,7 @@
     .settings fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
     .settings legend { padding: 0 6px; font: 700 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--imdb); }
     .settings label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
-    .settings input, .settings select { width: 100%; min-width: 0; padding: 11px 14px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line-bright); border-radius: 12px; }
+    .settings input:not([type=radio]), .settings select { width: 100%; min-width: 0; padding: 11px 14px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line-bright); border-radius: 12px; }
 
     .films-box { display: grid; gap: 12px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
     .films [hidden] { display: none !important; }
@@ -360,10 +363,13 @@
           <select name="start"><option value="1">Up</option><option value="-1">Down</option></select>
         </label>
       </fieldset>
-      <label>OMDb API key
-        <input type="text" name="key" autocomplete="off" spellcheck="false" placeholder="Using the built-in key">
-      </label>
-      <p class="films-note">Leave blank for the built-in key. A key you add stays in this browser.</p>
+      <details class="advanced">
+        <summary>Advanced</summary>
+        <label>OMDb API key
+          <input type="text" name="key" autocomplete="off" spellcheck="false" placeholder="Using the built-in key">
+        </label>
+        <p class="films-note">Leave blank for the built-in key. A key you add stays in this browser.</p>
+      </details>
       <button class="films-btn primary" type="submit">Done</button>
     </form>
   </dialog>
