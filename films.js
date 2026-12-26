@@ -27,6 +27,7 @@
   let played = []; // { id, title, year, rating, votes, runtime, poster, correct, drift }
   try { played = JSON.parse(store.get(LOG)) || []; } catch {}
   let guess = null; // the film on the right, not yet kept or promoted
+  let auto = null; // a guess that was just promoted on its own, kept so it can be undone
 
   const cache = new Map();
 
@@ -211,6 +212,7 @@
   const left = makeSide($('side-anchor'), (film, say) => {
     const issues = problems(film);
     if (issues.length) return say(`${film.Title} can't be the anchor. ${issues.join(' ')}`);
+    auto = null;
     played.push(record(film, true, played.at(-1)?.drift));
     guess = null;
     right.clear();
@@ -221,7 +223,13 @@
   // Right: picking a film only shows it, ready to compare
   const right = makeSide($('side-next'), film => {
     guess = { film, issues: problems(film) };
+    auto = null;
     renderFilms();
+    const anchor = anchorFilm();
+    const call = judge(anchor.rating, film.imdbRating, guess.issues);
+    if (call.result !== 'correct') return; // misses and ties wait for the table
+    auto = { guess, text: `Correct · new anchor, ${compareText(anchor.rating, film.imdbRating).replace('the anchor', `${anchor.title} (${anchor.rating})`)}` };
+    settle(true);
   });
 
   function compareText(a, b) {
@@ -255,6 +263,12 @@
       rail.style.setProperty('--a', parseFloat(anchor.rating));
       rail.style.setProperty('--b', parseFloat(guess.film.imdbRating));
     }
+    if (auto && !guess) {
+      ruling.hidden = false;
+      ruling.textContent = auto.text;
+      ruling.className = 'ruling correct';
+    }
+    $('undo-auto').hidden = !auto || !!guess;
     actions.hidden = !guess;
     newAnchor.disabled = !!guess?.issues.length;
 
@@ -286,10 +300,19 @@
 
   function resetColumns() {
     guess = null;
+    auto = null;
     left.clear();
     right.clear();
   }
 
+  // Back to the side-by-side comparison, as if nothing had been decided
+  $('undo-auto').addEventListener('click', () => {
+    if (!auto) return;
+    played.pop();
+    guess = auto.guess;
+    auto = null;
+    renderFilms();
+  });
   $('keep-anchor').addEventListener('click', () => settle(false));
   newAnchor.addEventListener('click', () => settle(true));
   // ---- mode and settings ----

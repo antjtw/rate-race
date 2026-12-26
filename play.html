@@ -85,7 +85,7 @@
     .stepper button { height: 40px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; font-size: 20px; font-weight: 700; }
     .stepper output { font: 400 24px var(--display); }
     .target { text-align: center; font-size: 13px; color: var(--text-muted); text-wrap: balance; }
-    .ruling { justify-self: center; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--success); color: var(--bg); }
+    .ruling { justify-self: center; text-align: center; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--success); color: var(--bg); }
     .ruling.miss { background: var(--danger); }
     .ruling.tie { background: var(--imdb); }
     .settings { margin: auto; width: min(420px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 20px; color: var(--text); background: var(--surface); border: 1px solid var(--line-bright); border-radius: var(--r); }
@@ -107,7 +107,7 @@
     .films-note a { color: var(--imdb); }
     .films-btn { padding: 13px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
     .films-btn.primary { background: var(--imdb); border-color: var(--imdb); color: var(--bg); }
-    .films-btn.quiet { background: none; border: 0; padding: 4px; color: var(--text-dim); font-size: 10px; justify-self: center; }
+    .films-btn.quiet { background: none; border: 0; padding: 8px 12px; text-decoration: underline; color: var(--text-muted); font-size: 10px; justify-self: center; }
     .compare { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
     .compare::after { content: 'VS'; position: absolute; left: 50%; top: 190px; translate: -50% -50%; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); border: 1px solid var(--line-bright); font-family: var(--display); font-size: 15px; z-index: 2; pointer-events: none; }
     .side { display: grid; gap: 8px; min-width: 0; }
@@ -304,6 +304,7 @@
       <div class="rail" id="rail" aria-hidden="true" hidden><i class="gap"></i><i class="pin a"></i><i class="pin b"></i><span>0</span><span>10</span></div>
       <p class="verdict" id="verdict" role="status" hidden></p>
       <p class="ruling" id="ruling" role="status" hidden></p>
+      <button class="films-btn quiet" type="button" id="undo-auto" hidden>Undo</button>
       <div class="film-actions" id="film-actions" hidden>
         <button class="films-btn" type="button" id="keep-anchor">Keep anchor</button>
         <button class="films-btn" type="button" id="new-anchor">Set new anchor</button>
