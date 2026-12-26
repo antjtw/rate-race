@@ -545,9 +545,16 @@
       <span class="section-num">01 · Cast &amp; Crew</span>
       <h2>Setup</h2>
       <ul>
-        <li><strong>Players:</strong> 2 or more</li>
+        <li><strong>The cast:</strong> 2 or more players. The tracker seats up to 8.</li>
         <li><strong>Takes:</strong> 3 each (what we call lives — film slang)</li>
-        <li><strong>You'll need:</strong> IMDb access on one phone or laptop</li>
+        <li><strong>You'll need:</strong> the <a href="play.html" style="color: inherit;">tracker</a> open on one phone or laptop. It pulls ratings for you, so no second tab.</li>
+      </ul>
+      <h3>Before You Roll</h3>
+      <ul>
+        <li><strong>Cast your players.</strong> Tap an empty slot to add someone, then tap their name to give them their credit. Cut a player and their name goes with them.</li>
+        <li><strong>Pick the picture.</strong> Settings holds the mode and threshold. <em>In Frame</em> at <em>±1.5</em> is loaded and ready.</li>
+        <li><strong>Set the clock</strong> if you want a buzzer. Optional.</li>
+        <li><strong>Lock it in.</strong> Agree all of it before the first scene. No rewrites mid-shoot.</li>
       </ul>
       <p class="lead" style="margin-top: 24px;">Two designated roles, fixed for the entire game (no rotation, no "left of the guesser"):</p>
       <div class="crew">
@@ -555,14 +562,14 @@
           <span class="crew-badge">★ Role 01</span>
           <div>
             <div class="crew-name">The Scorekeeper</div>
-            <p class="crew-desc">Runs the tracker. Marks takes lost, takes regained, and correct guesses. Holds the rulebook.</p>
+            <p class="crew-desc">Runs the board. Cuts takes on a miss, hands them back on a clutch, and marks who landed the last correct guess. Holds the script.</p>
           </div>
         </div>
         <div class="crew-card">
           <span class="crew-badge">★ Role 02</span>
           <div>
             <div class="crew-name">The Searcher</div>
-            <p class="crew-desc">Looks up films on IMDb and reads the rating aloud. Cannot coach, cannot hint, cannot raise an eyebrow.</p>
+            <p class="crew-desc">Works the two searches and reads the rating aloud. Cannot coach, cannot hint, cannot raise an eyebrow.</p>
           </div>
         </div>
       </div>
@@ -573,15 +580,16 @@
       <span class="section-num">02 · The Loop</span>
       <h2>The Core Loop</h2>
       <ul>
-        <li><strong>Player 1 names a film.</strong> The Searcher pulls it up on IMDb and announces the rating. This is the <em>anchor</em>.</li>
-        <li><strong>The next player names a film</strong> — <em>without looking it up</em> — trying to land per the chosen mode and threshold.</li>
-        <li>The Searcher reveals the rating.
+        <li><strong>Opening shot.</strong> Player 1 names a film. The Searcher finds it under <em>Anchor</em> and reads out the rating.</li>
+        <li><strong>Action.</strong> The next player names a film <em>without looking it up</em>, aiming to land inside the mode and threshold.</li>
+        <li><strong>The reveal.</strong> The Searcher finds it under <em>Next guess</em>, and the tracker makes the call.
           <ul style="margin-top: 8px;">
-            <li><strong>Correct guess:</strong> that film becomes the new anchor.</li>
-            <li><strong>Failed guess:</strong> the anchor doesn't change. The next player faces the exact same target.</li>
+            <li><strong>Correct:</strong> the film takes over as anchor on its own.</li>
+            <li><strong>Miss:</strong> tap <em>Keep anchor</em>. The next player faces the exact same target.</li>
           </ul>
         </li>
-        <li><strong>One guess per turn, no retries.</strong> A correct guess survives; a wrong guess costs a take. Either way, play passes immediately to the next player.</li>
+        <li><strong>Director's cut.</strong> The table has final say. If the call is wrong, say a franchise rule was broken, hit <em>Undo</em> and then <em>Keep anchor</em>. Picked the wrong film? <em>Undo</em> and search again.</li>
+        <li><strong>One guess per turn, no retakes.</strong> A miss costs a take, which the Scorekeeper cuts on the player's card. Play then passes on.</li>
       </ul>
       <div class="callout" style="margin-top: 24px;">
         <div class="callout-label">★ Important</div>
@@ -592,8 +600,12 @@
     <section>
       <span class="section-num">03 · Modes</span>
       <h2>Modes</h2>
-      <p class="lead">Agree on one before starting.</p>
+      <p class="lead">Pick your picture in Settings before the first scene. The tracker only shows the options that mode uses.</p>
       <div class="modes">
+        <div class="mode-card" style="grid-column: 1 / -1;">
+          <div class="mode-name">In Frame <span style="color: var(--hot); font-size: 14px; letter-spacing: 0.15em;">★ HOUSE DEFAULT</span></div>
+          <p>Direction doesn't matter, but the guess must stay <strong>within the threshold</strong> of the anchor, up or down. Step out of frame, lose a take. <em>Always needs a threshold.</em></p>
+        </div>
         <div class="mode-card">
           <div class="mode-name">Ascending</div>
           <p>Every guess must rate higher than the anchor.</p>
@@ -604,15 +616,11 @@
         </div>
         <div class="mode-card">
           <div class="mode-name">Switchback</div>
-          <p>Direction flips at an agreed ceiling and floor — defaults are <strong>8.5 / 6.0</strong>, but the group sets both before play. Pinballs between IMDb's peaks and valleys.</p>
+          <p>Direction flips at an agreed ceiling and floor — defaults are <strong>8.5 / 6.0</strong>, opening on the way up. Change any of it in Settings. Pinballs between IMDb's peaks and valleys.</p>
         </div>
         <div class="mode-card">
           <div class="mode-name">Drift</div>
           <p>No direction set. The second player's guess locks the direction until the next take is lost. After a loss, the next guesser sets a fresh direction.</p>
-        </div>
-        <div class="mode-card" style="grid-column: 1 / -1;">
-          <div class="mode-name">In Frame <span style="color: var(--hot); font-size: 14px; letter-spacing: 0.15em;">★ NEW</span></div>
-          <p>Direction doesn't matter — but the guess must stay <strong>within the threshold</strong> of the anchor, up or down. Step out of frame, lose a take. <em>Requires one of the named thresholds below.</em></p>
         </div>
       </div>
     </section>
@@ -620,7 +628,7 @@
     <section>
       <span class="section-num">04 · Difficulty</span>
       <h2>Thresholds</h2>
-      <p class="lead">Pick one before starting. The threshold caps how far a guess can be from the anchor. Required for In Frame; optional for the directional modes.</p>
+      <p class="lead">The threshold is your frame: how far a guess can stray from the anchor. Set it in Settings in steps of 0.5, up to 5.0. Required for In Frame; the other modes can run with it off. These four have top billing:</p>
       <div class="thresholds">
         <div class="threshold">
           <span class="threshold-window">±2.0</span>
@@ -661,7 +669,7 @@
     <section>
       <span class="section-num">05 · Comeback</span>
       <h2>Meets It, Beats It</h2>
-      <p>An <strong>exact tie</strong> with the anchor is not a failure — it's a clutch. The guess clears the round; the anchor stays the same number going into the next turn.</p>
+      <p>An <strong>exact tie</strong> with the anchor is not a failure — it's a clutch. The guess clears the scene; tap <em>Keep anchor</em> and the number to beat stays put.</p>
       <div class="callout">
         <div class="callout-label">★ Comeback Rule</div>
         <p>An exact tie also <strong>regains a take</strong>, up to the firm cap of 3. You cannot exceed 3 takes at any point — extra ties past full health are just clutch guesses.</p>
@@ -680,14 +688,15 @@
         <li>You break a <strong>franchise rule</strong> (see below).</li>
         <li>You can't name a film within <strong>30 seconds</strong>.</li>
       </ul>
-      <p>A player at zero takes is out. The winner is whoever had the last correct guess when the game ends.</p>
+      <p>The tracker catches repeats, shorts and films under 1,000 votes. Franchises and the 30-second clock are on the table to call.</p>
+      <p>A player at zero takes fades out. The winner is whoever had the last correct guess when the game ends.</p>
     </section>
 
     <section>
       <span class="section-num">07 · Franchises</span>
       <h2>Repeats &amp; Franchises</h2>
       <ul>
-        <li><strong>No repeating films.</strong> Once a film is played, it's burned for the rest of the game.</li>
+        <li><strong>No reruns.</strong> Once a film is played, it's burned for the rest of the game.</li>
         <li><strong>Two-per-franchise cap.</strong> Each franchise can contribute a maximum of two films per game. A third pick from the same franchise costs a take.</li>
         <li><strong>No back-to-back franchise picks.</strong> The very next guess after a franchise pick cannot come from the same franchise. One turn of breathing room minimum.</li>
         <li><strong>What counts as a franchise:</strong> numbered sequels and prequels, direct continuations, and acknowledged shared cinematic universes (MCU, DCEU, Wizarding World, Star Wars saga, Middle-earth, etc.). Reboots from a different studio or canon (e.g., the 2002 <em>Spider-Man</em> vs the MCU one) count as the <em>same</em> franchise — same character, same franchise.</li>
@@ -712,25 +721,26 @@
         <li><strong>The Searcher reads the number, nothing else.</strong> No coaching, no hints, no eyebrow movements.</li>
         <li><strong>Drift mode tie-on-second-guess:</strong> if P2 ties P1's anchor, no direction is set yet — P3 plays freely against the same anchor and <em>their</em> result sets the direction.</li>
         <li><strong>Switchback mid-turn flip:</strong> the flip applies to the <em>next</em> guesser, not retroactively. If you push the anchor over the agreed ceiling, you survive; the next player now goes the other way.</li>
-        <li><strong>In Frame with no threshold</strong> isn't a game. Pick one of the named thresholds before starting.</li>
+        <li><strong>Drift and a lost take:</strong> cutting a take on any player's card frees the direction, so the next guess sets a new one.</li>
+        <li><strong>Sequel to the session:</strong> <em>Roll Credits · New Game</em> keeps the cast and their names, and resets everyone to 3 takes.</li>
       </ul>
     </section>
 
     <section>
       <span class="section-num">10 · Victory</span>
       <h2>Winning</h2>
-      <p>The winner is whoever had the <strong>last correct guess</strong> when the game ends.</p>
+      <p>The winner takes <strong>top billing</strong>: whoever had the <strong>last correct guess</strong> when the game ends. Hit <em>Mark Correct</em> on their card each time so the tracker knows who that is.</p>
       <p>The game ends when only one player has takes remaining, <em>or</em> when the optional Game Timer runs out.</p>
       <p>In standard play, the last player standing is automatically the most recent correct guesser, so the rule resolves itself. It mainly matters when the timer expires with multiple players still alive, or in the rare case of simultaneous elimination.</p>
       <div class="callout hot" style="margin-top: 24px;">
         <div class="callout-label">★ Pro Tip</div>
-        <p>The Scorekeeper should keep a running list of films played so no one accidentally repeats. <em>Roll credits.</em></p>
+        <p>Open <em>Films played</em> under the two posters for the running credits, so nobody pitches a rerun. <em>Roll credits.</em></p>
       </div>
     </section>
 
     <div class="bottom-cta">
       <h3>Ready to Roll?</h3>
-      <p>Open the tracker and start the game.</p>
+      <p>Cast your players and call action.</p>
       <a href="play.html" class="btn-primary">Start Tracker <span class="arrow">→</span></a>
     </div>
 
