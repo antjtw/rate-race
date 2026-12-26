@@ -2,6 +2,9 @@
 // Everything that knows about the provider is in `api`, so it can be swapped.
 (() => {
   const KEY = 'omdb-key';
+  const BUILT_IN_KEY = '3e012763'; // public by design; anyone can override it in Settings
+  const SETTINGS = 'settings-v1';
+  const DEFAULT_FRAME = 1.5; // In Frame needs a threshold, so it falls back to Medium Cool
   const LOG = 'films-played-v1';
   const MIN_VOTES = 1000;
   const MIN_RUNTIME = 40;
@@ -12,12 +15,14 @@
   };
 
   const $ = id => document.getElementById(id);
-  const keyForm = $('key-form'), keyInput = $('key-input'), compare = $('compare'),
-    verdict = $('verdict'), actions = $('film-actions'), newAnchor = $('new-anchor'),
-    changeKey = $('change-key');
+  const verdict = $('verdict'), ruling = $('ruling'), actions = $('film-actions'),
+    keep = $('keep-anchor'), newAnchor = $('new-anchor'),
+    dialog = $('settings'), fields = $('settings-form').elements;
 
-  let apiKey = store.get(KEY) || '';
-  let played = []; // { id, title, year, rating, votes, runtime, poster, correct }
+  let apiKey = store.get(KEY) || BUILT_IN_KEY;
+  let settings = { mode: 'ascending', threshold: 0, ceiling: 8.5, floor: 6, start: 1 };
+  try { Object.assign(settings, JSON.parse(store.get(SETTINGS))); } catch {}
+  let played = []; // { id, title, year, rating, votes, runtime, poster, correct, drift }
   try { played = JSON.parse(store.get(LOG)) || []; } catch {}
   let guess = null; // the film on the right, not yet kept or promoted
 
@@ -30,7 +35,7 @@
       const res = await fetch(`https://www.omdbapi.com/?${query}&apikey=${encodeURIComponent(apiKey)}`,
         { signal });
       const data = await res.json().catch(() => ({}));
-      if (res.status === 401) throw new Error(data.Error || 'OMDb rejected the API key.');
+      if (res.status === 401) throw new Error(`${data.Error || 'OMDb rejected the API key.'} You can add your own key in Settings.`);
       if (!res.ok) throw new Error('OMDb is not responding. Try again.');
       if (data.Response !== 'False') cache.set(query, data);
       return data;
@@ -56,11 +61,6 @@
 
   const anchorFilm = () => played.findLast(p => p.correct);
 
-  function showForms() {
-    keyForm.hidden = !!apiKey;
-    compare.hidden = changeKey.hidden = !apiKey;
-  }
-
   // The rule checks the app can make on its own. Franchises stay with the table.
   function problems(film) {
     const votes = parseInt(String(film.imdbVotes).replace(/,/g, ''), 10);
@@ -73,10 +73,47 @@
     return list;
   }
 
-  const record = (film, correct) => ({
+  const record = (film, correct, drift = 0) => ({
+    drift,
     id: film.imdbID, title: film.Title, year: film.Year, rating: film.imdbRating,
     votes: film.imdbVotes, runtime: film.Runtime, poster: film.Poster, correct,
   });
+
+  const tenths = n => Math.round(n * 10) / 10;
+  const limit = () => settings.threshold || (settings.mode === 'inframe' ? DEFAULT_FRAME : 0);
+
+  // 1 = must go higher, -1 = must go lower, 0 = either way
+  function direction() {
+    if (settings.mode === 'ascending') return 1;
+    if (settings.mode === 'descending') return -1;
+    if (settings.mode === 'drift') return played.at(-1)?.drift || 0;
+    if (settings.mode !== 'switchback') return 0;
+    // Replay the anchors, so undo and changed settings are always respected
+    return played.filter(p => p.correct).reduce((dir, p) => {
+      const r = parseFloat(p.rating);
+      return r >= settings.ceiling ? -1 : r <= settings.floor ? 1 : dir;
+    }, settings.start);
+  }
+
+  function judge(anchorRating, rating, issues) {
+    const diff = tenths(parseFloat(rating) - parseFloat(anchorRating));
+    if (issues.length) return { result: 'miss', text: 'Miss · not eligible, lose a take' };
+    if (diff === 0) return { result: 'tie', text: 'Dead on · clutch, win back a take' };
+    const dir = direction();
+    if (dir && Math.sign(diff) !== dir) return { result: 'miss', text: 'Miss · wrong way, lose a take' };
+    if (limit() && Math.abs(diff) > limit()) return { result: 'miss', text: 'Miss · outside the threshold, lose a take' };
+    return { result: 'correct', text: 'Correct · new anchor' };
+  }
+
+  function targetText(anchor) {
+    const dir = direction(), max = limit();
+    const way = dir > 0 ? 'higher' : dir < 0 ? 'lower' : settings.mode === 'drift' ? 'either way (sets the direction)' : 'either way';
+    if (!anchor) return 'Search for a film to set the anchor.';
+    const r = parseFloat(anchor.rating);
+    const within = max ? `, within ${max.toFixed(1)}` : '';
+    const range = max ? ` (${Math.max(0, tenths(dir > 0 ? r : r - max)).toFixed(1)} to ${Math.min(10, tenths(dir < 0 ? r : r + max)).toFixed(1)})` : '';
+    return `Next guess: ${way} from ${anchor.rating}${within}${range}`;
+  }
 
   function filmBlock(f, issues = []) {
     const frame = el('div', { className: 'frame' });
@@ -158,7 +195,7 @@
   const left = makeSide($('side-anchor'), (film, say) => {
     const issues = problems(film);
     if (issues.length) return say(`${film.Title} can't be the anchor. ${issues.join(' ')}`);
-    played.push(record(film, true));
+    played.push(record(film, true, played.at(-1)?.drift));
     guess = null;
     right.clear();
     renderFilms();
@@ -185,6 +222,14 @@
     right.input.disabled = !anchor;
     right.show(guess && filmBlock(record(guess.film), guess.issues));
 
+    $('target').textContent = targetText(anchor);
+    const call = anchor && guess ? judge(anchor.rating, guess.film.imdbRating, guess.issues) : null;
+    ruling.hidden = !call;
+    ruling.textContent = call?.text || '';
+    ruling.className = `ruling ${call?.result || ''}`;
+    // Highlight the button that matches the call. The table can still overrule it.
+    newAnchor.classList.toggle('primary', call?.result === 'correct');
+    keep.classList.toggle('primary', !!call && call.result !== 'correct');
     verdict.textContent = anchor && guess ? compareText(anchor.rating, guess.film.imdbRating) : '';
     verdict.hidden = !verdict.textContent;
     const rail = $('rail');
@@ -202,10 +247,20 @@
       el('li', { textContent: `${p.title} (${p.year}) · ${p.rating}${p.correct ? ' · anchor' : ''}` })));
   }
 
+  // Drift: a correct guess locks the direction, a miss frees it, a tie changes nothing
+  function driftAfter(promote) {
+    const diff = tenths(parseFloat(guess.film.imdbRating) - parseFloat(anchorFilm().rating));
+    const current = played.at(-1)?.drift || 0;
+    if (diff === 0 && !guess.issues.length) return current;
+    return promote ? current || Math.sign(diff) || 0 : 0;
+  }
+
   function settle(promote) {
     if (!guess) return;
+    const drift = driftAfter(promote);
     // A repeat is already on the list, so it is only cleared from the screen
-    if (!played.some(p => p.id === guess.film.imdbID)) played.push(record(guess.film, promote));
+    if (!played.some(p => p.id === guess.film.imdbID)) played.push(record(guess.film, promote, drift));
+    else played.at(-1).drift = drift;
     guess = null;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (promote && !still && document.startViewTransition) document.startViewTransition(renderFilms);
@@ -220,25 +275,48 @@
 
   $('keep-anchor').addEventListener('click', () => settle(false));
   newAnchor.addEventListener('click', () => settle(true));
-  keyForm.addEventListener('submit', e => {
-    e.preventDefault();
-    apiKey = keyInput.value.trim();
-    if (!apiKey) return;
-    store.set(KEY, apiKey);
-    cache.clear();
-    showForms();
-  });
-  changeKey.addEventListener('click', () => {
-    resetColumns();
+  // ---- mode and settings ----
+  function saveSettings() {
+    store.set(SETTINGS, JSON.stringify(settings));
     renderFilms();
-    keyInput.value = apiKey;
-    apiKey = '';
-    showForms();
-    keyInput.focus();
+  }
+  $('modes').addEventListener('change', e => { settings.mode = e.target.value; saveSettings(); });
+
+  $('settings-btn').addEventListener('click', () => {
+    fields.threshold.value = limit();
+    fields.threshold.options[0].disabled = settings.mode === 'inframe';
+    fields.ceiling.value = settings.ceiling;
+    fields.floor.value = settings.floor;
+    fields.start.value = settings.start;
+    fields.key.value = apiKey === BUILT_IN_KEY ? '' : apiKey;
+    dialog.showModal();
   });
+  // Save however the dialog is closed, including Escape
+  dialog.addEventListener('close', () => {
+    const number = (field, fallback) => Number.isNaN(field.valueAsNumber)
+      ? fallback : Math.min(10, Math.max(0, field.valueAsNumber));
+    const ceiling = number(fields.ceiling, settings.ceiling), floor = number(fields.floor, settings.floor);
+    if (floor < ceiling) Object.assign(settings, { ceiling, floor });
+    // Leave "Off" alone if the list is only showing In Frame's fallback
+    const picked = Number(fields.threshold.value);
+    if (picked !== limit()) settings.threshold = picked;
+    settings.start = Number(fields.start.value);
+    const key = fields.key.value.trim();
+    store.set(KEY, key);
+    apiKey = key || BUILT_IN_KEY;
+    cache.clear();
+    saveSettings();
+  });
+  // Any take lost on the cards frees the Drift direction too
+  document.addEventListener('take:lost', () => {
+    if (!played.length) return;
+    played.at(-1).drift = 0;
+    renderFilms();
+  });
+
   $('undo-film').addEventListener('click', () => { played.pop(); resetColumns(); renderFilms(); });
   document.addEventListener('game:reset', () => { played = []; resetColumns(); renderFilms(); });
 
-  showForms();
+  document.querySelector(`[name=mode][value="${settings.mode}"]`).checked = true;
   renderFilms();
 })();

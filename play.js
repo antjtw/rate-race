@@ -356,6 +356,7 @@ grid.addEventListener('click', (e) => {
   } else if (action === 'dec') {
     if (slot.lives > 0) {
       slot.lives--;
+      document.dispatchEvent(new Event('take:lost'));
       slot.lastCorrectAt = null;
       render();
       if (getSurvivorWinner() && !gameOver) {
